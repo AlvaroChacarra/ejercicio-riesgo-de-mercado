@@ -98,3 +98,19 @@ Al cerrar cada acometida, añadir una entrada debajo y conservar las anteriores.
 - Controles superados, desvíos y comprobaciones pendientes
 - Decisión para la siguiente acometida y entregables afectados
 ```
+
+## Bitácora de formato
+
+### 12/12/2026 · Perfil y diagnóstico
+
+Base de la revisión: entrega v1-03 del merge `f529e03`. Se revisaron las cuatro páginas de la memoria, las hojas de resultados de ambos Excel y las instrucciones de soporte. Se fijó un estándar de claridad, secuencia narrativa, navegación y estilo visual inspirado en BBVA. [Perfil de entrega](PERFIL-DE-ENTREGA.md)
+
+| Estado | Elemento | Evidencia y siguiente cambio |
+| --- | --- | --- |
+| Revisado | Base técnica v1-03 | Dos plantillas abiertas en resultados, memoria de cuatro páginas, nota autónoma de una página y soporte reproducible. Base numérica de la edición. |
+| Definido | Perfil editorial y visual | Resultado primero, explicación después y evidencia localizable. Paleta azul, jerarquía sencilla y unidad visible. |
+| Propuesto | Memoria y mapa de corrección | Reordenar la página 2, identificar la ventana ganadora en el gráfico y enlazar cada apartado con celdas o soporte. |
+| Propuesto | Excel y soporte | Aclarar unidades y la diferencia de primer orden, ajustar la impresión y probar el acceso al soporte desde una carpeta limpia. |
+| Pendiente | Maquetación y prueba final | Aplicar el perfil a una nueva copia, comprobar PDF y Excel visualmente y conciliar las veinte respuestas con v1-03. |
+
+Se incorporaron el perfil, el diagnóstico y el plan de cambios al repositorio. La maquetación está en estado de propuesta. Al aplicar un cambio, anotar el archivo o página, el estado, el motivo y la comprobación correspondiente.

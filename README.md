@@ -11,6 +11,7 @@ El ejercicio tiene dos casos. El primero mide el riesgo por simulación históri
 | Ejecutar la primera resolución | [Plan v1 y criterios de validación](ejercicio/README.md) |
 | Reproducir los resultados y la auditoría | [Soporte de cálculo](ejercicio/calculo/README.md) |
 | Consultar las decisiones vigentes y seguir las iteraciones | [Bitácora](ejercicio/BITACORA.md) |
+| Preparar la versión para el corrector | [Perfil de entrega y mejoras propuestas](ejercicio/PERFIL-DE-ENTREGA.md) |
 | Retomar el proyecto en una sesión de Codex | [Guía del repositorio](AGENTS.md) |
 
 ## Estado y alcance
