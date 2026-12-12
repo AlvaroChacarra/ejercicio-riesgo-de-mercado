@@ -183,7 +183,7 @@ def main():
     datos = json.loads((ruta/"resultados.json").read_text(encoding="utf8"))
     from hashlib import sha256
     from resolver import COPIAS, FUENTES, HUELLAS_COPIAS, ORIGINALES
-    carpeta, firmas = ((COPIAS, HUELLAS_COPIAS) if datos.get("origen") == "edicion-v1-03"
+    carpeta, firmas = ((COPIAS, HUELLAS_COPIAS) if datos.get("origen") == "edicion-v1-05"
                        else (ORIGINALES, FUENTES))
     if datos["fuentes_sha256"] != firmas or any(
             sha256((carpeta/n).read_bytes()).hexdigest() != h for n, h in firmas.items()):

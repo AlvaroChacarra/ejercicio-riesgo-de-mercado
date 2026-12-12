@@ -1,6 +1,6 @@
 # Bitácora del ejercicio
 
-**Plan v1 · Entrega vigente v1-04.** Se mantienen los criterios numéricos de la tercera acometida. La cuarta añade la verificación independiente y las plantillas con fórmulas. [Plan de ejecución](README.md) · [Mapa de corrección](<entrega/edicion-v1-04/Mapa de corrección.md>) · [Soporte](calculo/README.md)
+**Plan v1 · Entrega vigente v1-05.** La quinta acometida conserva los criterios numéricos y concentra la entrega en una única edición. [Plan](README.md) · [Mapa de corrección](<entrega/edicion-v1-05/Mapa de corrección.md>) · [Soporte](calculo/README.md)
 
 ## Consulta a Alexandra Cortés
 
@@ -96,12 +96,26 @@ El VaR DGV reciente (42.125,42 EUR), el impacto de primer orden, las fechas de e
 
 | Prueba | Resultado | Evidencia |
 | --- | --- | --- |
-| Caso 1, descuento relativo y retornos de posiciones ya convertidas a euros | Diferencia máxima inferior a 0,000001 € por posición. Los puestos 24 y 25 corresponden a las filas 233–234 y 187–188. El VaR de 29.909,72 € baja a 25.499,89 € sin el corto. | [Contraste del P&G y las dos pérdidas de corte](ejecuciones/v1-04/contraste.json) |
-| 2a y 2b, PCG64, semilla 42, dos millones de vectores comunes | Monte Carlo reciente de 41.972,52 € y 53.136,58 € con correlación 0,90. Al integrar la revaloración completa se obtienen 41.979,82 € en la base. De los 152,90 € entre DGV y simulación, 145,60 € corresponden a la aproximación frente a la integral y 7,30 € a la diferencia entre la integral y esta muestra. | [Sorteos del cuantil y del intervalo](ejecuciones/v1-04/sorteos.csv) · [Contraste por integración](ejecuciones/v1-04/contraste.json) |
-| 2c, 4.443 estimaciones por covarianza directa e integración en una malla independiente | La probabilidad del 1 % queda acotada al evaluar cada VaR con ±0,001 €. La ventana 18/02/2020–10/02/2021 conserva el máximo de 81.239,49 €, solo 0,69 € por encima de la segunda. La revaloración completa en esa ventana da 85.335,12 € por Monte Carlo. | [Resultados](ejecuciones/v1-04/recalculo.json) · [Sensibilidades](ejecuciones/v1-04/auditoria.json) |
-| 2d y 2e, revaloración por posición y consumo | El P&G es −54.914,24 €. La put compensa el 56,27 % de la pérdida en acciones. El límite se aplica al VaR Monte Carlo reciente, con consumo del 16,79 % y holgura de 208.027,48 €. | [Auditoría](ejecuciones/v1-04/auditoria.json) · [Mapa](<entrega/edicion-v1-04/Mapa de corrección.md>) |
+| Caso 1, descuento relativo y retornos de posiciones ya convertidas a euros | Diferencia máxima inferior a 0,000001 € por posición. Los puestos 24 y 25 corresponden a las filas 233–234 y 187–188. El VaR de 29.909,72 € baja a 25.499,89 € sin el corto. | [Contraste del P&G y las dos pérdidas de corte](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/blob/869a4509f64358f067d64b21c461a4ad31347fe5/ejercicio/ejecuciones/v1-04/contraste.json) |
+| 2a y 2b, PCG64, semilla 42, dos millones de vectores comunes | Monte Carlo reciente de 41.972,52 € y 53.136,58 € con correlación 0,90. Al integrar la revaloración completa se obtienen 41.979,82 € en la base. De los 152,90 € entre DGV y simulación, 145,60 € corresponden a la aproximación frente a la integral y 7,30 € a la diferencia entre la integral y esta muestra. | [Sorteos del cuantil y del intervalo](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/blob/869a4509f64358f067d64b21c461a4ad31347fe5/ejercicio/ejecuciones/v1-04/sorteos.csv) · [Contraste por integración](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/blob/869a4509f64358f067d64b21c461a4ad31347fe5/ejercicio/ejecuciones/v1-04/contraste.json) |
+| 2c, 4.443 estimaciones por covarianza directa e integración en una malla independiente | La probabilidad del 1 % queda acotada al evaluar cada VaR con ±0,001 €. La ventana 18/02/2020–10/02/2021 conserva el máximo de 81.239,49 €, solo 0,69 € por encima de la segunda. La revaloración completa en esa ventana da 85.335,12 € por Monte Carlo. | [Resultados](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/blob/869a4509f64358f067d64b21c461a4ad31347fe5/ejercicio/ejecuciones/v1-04/recalculo.json) · [Sensibilidades](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/blob/869a4509f64358f067d64b21c461a4ad31347fe5/ejercicio/ejecuciones/v1-04/auditoria.json) |
+| 2d y 2e, revaloración por posición y consumo | El P&G es −54.914,24 €. La put compensa el 56,27 % de la pérdida en acciones. El límite se aplica al VaR Monte Carlo reciente, con consumo del 16,79 % y holgura de 208.027,48 €. | [Auditoría](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/blob/869a4509f64358f067d64b21c461a4ad31347fe5/ejercicio/ejecuciones/v1-04/auditoria.json) · [Mapa](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/blob/869a4509f64358f067d64b21c461a4ad31347fe5/ejercicio/entrega/edicion-v1-04/Mapa%20de%20corrección.md) |
 
-**Decisión.** Mantener las cifras anteriores. Publicar la [edición con fórmulas](entrega/edicion-v1-04/) y sus [controles](ejecuciones/v1-04/). Si la profesora aclara una convención, registrar aquí la respuesta, conservar esta edición y repetir los apartados afectados según la tabla de consultas.
+**Decisión.** Mantener las cifras anteriores. Publicar la [edición con fórmulas](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/tree/869a4509f64358f067d64b21c461a4ad31347fe5/ejercicio/entrega/edicion-v1-04/) y sus [controles](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/tree/869a4509f64358f067d64b21c461a4ad31347fe5/ejercicio/ejecuciones/v1-04/). Si la profesora aclara una convención, registrar aquí la respuesta, conservar esta edición y repetir los apartados afectados según la tabla de consultas.
+
+### 12/12/2026 · Quinta acometida v1-05
+
+**Punto de partida.** Plan v1, [commit 869a450](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/commit/869a4509f64358f067d64b21c461a4ad31347fe5). La lectura comparada de las plantillas, el perfil de entrega, la memoria y el mapa detectó tres dificultades. El índice solo existía fuera del PDF, las explicaciones repetían cifras ya visibles en las tablas y las ecuaciones aparecían como texto lineal.
+
+**Decisión editorial.** Seguir el orden del enunciado y separar las cuestiones que el corrector debe distinguir. La primera página diferencia el aporte de Danone del efecto de retirarla. Las dos siguientes explican la protección de la put y cuánto riesgo queda, incluida la sensibilidad a la correlación. La cuarta separa la estimación de un cuantil estresado de la pérdida de un escenario. La última contiene la decisión para el comité.
+
+**Resultados y alcance.** Se repitieron los cálculos con 488 escenarios, 503 cambios diarios, 4.443 ventanas y dos millones de simulaciones por modelo, semilla 42. Las veinte respuestas coinciden con v1-04. Se mantienen los VaR de 29.909,72 € en el caso 1, 41.972,52 € por Monte Carlo y 42.125,42 € por DGV en el caso 2, con 81.239,49 € en estrés. La diferencia entre el aporte de Danone y el cambio del VaR asciende a 10.021,57 € por la reordenación de las pérdidas. Las convenciones de la consulta inicial siguen vigentes. Se han verificado las series de las copias disponibles, sin acceso a los originales excluidos de Git.
+
+**Verificación.** La conciliación con la edición anterior comprueba las tres hojas de datos, el orden, los campos requeridos y 75 controles adicionales. Se forzó el recálculo de copias sin caché en LibreOffice Calc y se compararon las 33.266 celdas con fórmula, sin discrepancias con tolerancia absoluta de 0,000001 y relativa de 1e-10. No se realizó una prueba en Microsoft Excel de escritorio. En una carpeta limpia se reprodujeron desde el ZIP los cuatro CSV, los cuatro JSON y el PDF, con coincidencia byte a byte en el entorno de prueba.
+
+**Limpieza.** Se retiran de la rama activa las dos presentaciones de v1-03, la edición v1-04, los resultados duplicados y el generador de PDF antiguo. Los enlaces históricos llevan al commit de partida. La verificación y el empaquetado ya no requieren versiones anteriores. El procedimiento opcional para reconstruir el diseño de los Excel recupera las plantillas históricas desde Git. Se mantienen la bitácora completa, el catálogo y los criterios pendientes.
+
+[Entrega](entrega/edicion-v1-05/) · [Resultados](ejecuciones/v1-05/recalculo.json) · [Contraste](ejecuciones/v1-05/contraste.json) · [Conciliación](ejecuciones/v1-05/conciliacion.json)
 
 Al cerrar cada acometida, añadir una entrada debajo y conservar las anteriores. Si cambia un supuesto o una fuente, indicar qué caso, celdas y conclusiones se ven afectados. Guardar evidencia suficiente para comparar con la ejecución previa. Los valores publicados en las plantillas, la memoria y la nota deben proceder de la misma ejecución elegida.
 
@@ -134,7 +148,7 @@ Se incorporaron el perfil, el diagnóstico y el plan de cambios al repositorio. 
 
 ### 12/12/2026 · Edición de lectura aplicada
 
-Base numérica **v1-03**. Se creó una edición de entrega separada de las plantillas y la memoria usadas como referencia. [Mapa de corrección](<entrega/edicion-v1-03/Mapa de corrección.md>)
+Base numérica **v1-03**. Se creó una edición de entrega separada de las plantillas y la memoria usadas como referencia. [Mapa de corrección](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/blob/869a4509f64358f067d64b21c461a4ad31347fe5/ejercicio/entrega/edicion-v1-03/Mapa%20de%20corrección.md)
 
 | Estado | Elemento | Cambio y comprobación |
 | --- | --- | --- |
@@ -142,7 +156,7 @@ Base numérica **v1-03**. Se creó una edición de entrega separada de las plant
 | Aplicado y conciliado | Dos Excel | Solo se editaron las hojas de resultados para incorporar Arial, ajustar anchos y añadir notas de moneda y primer orden. Quedaron configuradas áreas de impresión A4 a una página, con las marcas de respuesta originales. Se compararon las veinte celdas, sus tipos y sus formatos numéricos con v1-03. Las hojas fuente se conservaron byte a byte. |
 | Aplicado y comprobado | Soporte | El mapa enlaza cada apartado a su página, celdas o evidencia. La guía enumera los tres originales y el orden de reproducción. En una carpeta limpia se regeneraron el JSON de resultados, la auditoría y los tres CSV, todos idénticos byte a byte a v1-03. |
 
-El VaR histórico de **29.909,72 EUR**, el Monte Carlo reciente de **41.972,52 EUR**, el VaR estresado de **81.239,49 EUR** y los demás resultados corresponden a v1-03. [Conciliación editorial de los Excel](ejecuciones/v1-03/validacion_editorial_excel.json)
+El VaR histórico de **29.909,72 EUR**, el Monte Carlo reciente de **41.972,52 EUR**, el VaR estresado de **81.239,49 EUR** y los demás resultados corresponden a v1-03. [Conciliación editorial de los Excel](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/blob/869a4509f64358f067d64b21c461a4ad31347fe5/ejercicio/ejecuciones/v1-03/validacion_editorial_excel.json)
 
 ### 12/12/2026 · Edición con fórmulas y memoria de cinco páginas
 
@@ -154,4 +168,13 @@ El VaR histórico de **29.909,72 EUR**, el Monte Carlo reciente de **41.972,52 E
 | Memoria | La página 1 demuestra la interpolación histórica. La 2 explica Black–Scholes y la aproximación. La 3 revalora los escenarios del percentil y separa el error de aproximación del de simulación. La 4 muestra la ventana máxima y el P&G adverso. La 5 es una nota autónoma al comité. | Cinco páginas A4 revisadas tras renderizar, cinco marcadores de navegación, texto seleccionable, fuente incrustada y referencias a las celdas por apartado. |
 | Reproducción | El ZIP separa la entrega del soporte y conserva las instrucciones para trabajar sin originales ni acceso al repositorio. | Se descomprimió en una carpeta limpia. Se regeneraron los cuatro CSV, resultados, auditoría, contraste y PDF, con coincidencia byte a byte en el entorno de prueba. Se volvieron a conciliar las plantillas. |
 
-[Conciliación y huellas de los dos libros](ejecuciones/v1-04/conciliacion.json) · [Reconstrucción del paquete](calculo/README.md)
+[Conciliación y huellas de los dos libros](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/blob/869a4509f64358f067d64b21c461a4ad31347fe5/ejercicio/ejecuciones/v1-04/conciliacion.json) · [Reconstrucción del paquete](calculo/README.md)
+
+### 12/12/2026 · Lectura y navegación de v1-05
+
+| Elemento | Cambio y comprobación |
+| --- | --- |
+| Memoria | Cinco páginas A4, índice con cinco destinos, marcadores y retorno al índice desde el pie. La tipografía matemática STIX conserva fracciones, potencias, símbolos y subíndices como elementos vectoriales. Se revisaron las cinco páginas renderizadas, los márgenes y las referencias. |
+| Caso 1 | El resumen muestra en B18 y D18 la aportación y el efecto de reordenar escenarios. D21 comprueba que las aportaciones suman el VaR. Se mantienen las marcas y celdas de la plantilla. |
+| Caso 2 | El resumen muestra el valor de partida, el VaR de primer orden, los dos rangos del percentil y el consumo del límite. El plazo y la confianza enlazan con Modelo. Se verificaron ambas áreas de impresión. |
+| Soporte | El mapa enlaza preguntas y comprobaciones. Se simplificaron las instrucciones y el perfil. El paquete contiene una sola edición y los ficheros de cálculo necesarios para corregirla. |

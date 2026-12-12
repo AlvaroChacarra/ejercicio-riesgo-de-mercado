@@ -1,12 +1,12 @@
 # Plan de ejecución · v1
 
-La [entrega v1-04](<entrega/edicion-v1-04/Mapa de corrección.md>) aplica este plan con dos plantillas Excel enlazadas, [cálculos reproducibles](calculo/README.md) y una memoria con supuestos, algoritmos, resultados y conclusiones. Las [comprobaciones de los dos libros](ejecuciones/v1-04/conciliacion.json) cubren los veinte campos y los datos de soporte. La nota del caso 2e tiene un máximo de una página. [Enunciado, págs. 1–2](../resources/originales/Afi_MEFC_EjercicioRiesgoMercado_2026.pdf)
+La [entrega v1-05](<entrega/edicion-v1-05/Mapa de corrección.md>) aplica este plan con dos plantillas Excel enlazadas, [cálculos reproducibles](calculo/README.md) y una memoria con supuestos, algoritmos, resultados y conclusiones. Las [comprobaciones de los dos libros](ejecuciones/v1-05/conciliacion.json) cubren los veinte campos y los datos de soporte. La nota del caso 2e tiene un máximo de una página. [Enunciado, págs. 1–2](../resources/originales/Afi_MEFC_EjercicioRiesgoMercado_2026.pdf)
 
 ## Secuencia de cálculo
 
 1. Abrir la [bitácora](BITACORA.md#consulta-a-alexandra-cortés) y aplicar sus decisiones vigentes mientras llega la respuesta de Alexandra. Registrar la versión del plan, el commit y las huellas SHA-256 de los tres originales utilizados. [Catálogo y huellas](../resources/README.md#recuperar-los-archivos-en-otro-clon)
 2. Leer ambos Excel con tipos de dato y conservar los originales. Verificar los rangos del catálogo y los tamaños esperados de las muestras antes de calcular. Los 489 niveles del caso 1 producen 488 shocks diarios. En el caso 2, las 504 fechas recientes producen 503 shocks y las 4.694 fechas del histórico completo permiten 4.443 ventanas de 252 sesiones.
-3. Implementar primero el caso 1. Para el caso 2, implementar una sola valoración de la cartera y de la put, y reutilizarla en 2a, 2b y 2d. Calibrar 2c con el mismo método paramétrico que 2a. NumPy y SciPy están disponibles en esta sesión. Documentar las dependencias y el comando de reproducción cuando exista el soporte.
+3. Implementar primero el caso 1. Para el caso 2, implementar una sola valoración de la cartera y de la put, y reutilizarla en 2a, 2b y 2d. Calibrar 2c con el mismo método paramétrico que 2a. Consultar las [dependencias y los comandos de reproducción](calculo/README.md).
 
 En ambos casos, usar `P&L = valor del escenario − valor inicial` y expresar el VaR como cuantil de la pérdida `−P&L`. Mantener precisión en el cálculo y redondear al presentar. Para los percentiles empíricos, usar la interpolación de `PERCENTILE.EXC` de Excel, como en los ejemplos docentes. [Ejemplo `RVFX` de Knop](../resources/docencia/roberto-knop/VaR_Varios231026.xlsm)
 

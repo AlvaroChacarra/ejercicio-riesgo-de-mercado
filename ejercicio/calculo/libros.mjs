@@ -25,7 +25,7 @@ const total=(s,a)=>{fill(s,a,pale);font(s,a,{bold:true});rg(s,a).format.borders=
 const warn=(s,a,formula)=>rg(s,a).conditionalFormats.addCustom(formula,{fill:'#FBE2DC',font:{color:'#9F2618',bold:true}});
 function band(s,n,end,v,start='B'){
  const a=start+n+':'+end+n;
- if(start==='B'&&!['Resultados','PlantillaResultados'].includes(s.name)){put(s,'A'+n,'x');font(s,'A'+n,{color:'#CBDCE7'})}
+ if(start==='B'&&!['Resultados','PlantillaResultados'].includes(s.name)){fill(s,'A'+n,'#CBDEE9')}
  fill(s,a,navy);font(s,a,{color:'#FFFFFF',bold:true});put(s,start+n,v);height(s,n,19);
 }
 function heads(s,n,vs,start='B'){
@@ -41,7 +41,7 @@ function init(s,title,width,rows,freeze=0,labels=0){
  const f=rg(s,all).format;f.font={name:'Arial',size:10,color:'#101820'};f.verticalAlignment='center';f.rowHeight=14;
  put(s,'B2',title);font(s,'B2',{size:14,bold:true,color:navy});height(s,2,24);
  rg(s,'B2:'+end+'2').format.borders={bottom:{style:'thin',color:'#81ACC8'}};
- put(s,'B3',s.name);font(s,'B3',{bold:true,color:blue});height(s,4,7);
+ put(s,'B3','Volver al resumen');font(s,'B3',{bold:true,color:blue});height(s,4,7);
  if(freeze)s.freezePanes.freezeRows(freeze);if(labels)s.freezePanes.freezeColumns(labels);
  return s
 }
@@ -159,14 +159,16 @@ if(!only||only==='1'){
  ['1) Factores de riesgo','2) VaR total','3) VaR de divisa','4) EaR total','5) Ratio EaR / VaR','6) Expected Shortfall','7) Activo de mayor riesgo','9) Activo de menor riesgo'].forEach((v,i)=>put(r,'A'+(i+1),v));
  num(r,'B2:B4');num(r,'B6');num(r,'C7:C8');rg(r,'B7:B8').format.horizontalAlignment='center';font(r,'B1:B8',{bold:true,color:ink});font(r,'C7:C8',{bold:true,color:ink});
  put(r,'A10','Simulación histórica a una sesión, en euros.');put(r,'C10','Confianza');put(r,'D10','=Posiciones!G13');num(r,'D10',pct2);font(r,'A10',{italic:true,color:grey});
- band(r,12,'D','Cómo comprobar los resultados','A');
- note(r,13,'Posiciones calcula el nominal y los títulos. Escenarios aplica cada par de observaciones de Series.','A');
- note(r,14,'Cuantiles ordena el P&G, interpola las dos pérdidas de corte y concilia los aportes con el VaR.','A');
- band(r,16,'D','Sensibilidad al corto de Danone','A');
+ band(r,12,'D','1    Del mercado a la pérdida de cartera','A');
+ note(r,13,'Posiciones fija el nominal del bono y los títulos. Escenarios revalora las cuatro posiciones en euros.','A');
+ note(r,14,'Cuantiles ordena los 488 resultados. Los dos escenarios de corte determinan el VaR y sus aportes.','A');
+ band(r,16,'D','2    ¿Por qué el aporte de Danone difiere del efecto de retirarla?','A');
  row(r,'A17',['VaR sin Danone','=Cuantiles!D8','Cambio de VaR','=Cuantiles!C32']);num(r,'B17');num(r,'D17');total(r,'A17:D17');
- note(r,18,'Cartera!A5 incluye el corto. La variante sin Danone conserva las tres posiciones del enunciado.','A');
- note(r,19,'B7 y B8 ordenan por VaR individual. C7 y C8 miden la aportación en el cuantil de la cartera.','A');
+ row(r,'A18',['Aporte de Danone','=Cuantiles!F22','Reordenación','=B18-D17']);num(r,'B18');num(r,'D18');rg(r,'C18').format.horizontalAlignment='center';
+ note(r,19,'Al retirar el corto de Cartera!A5 cambian los escenarios de corte. La reordenación reduce el efecto del aporte.','A');
  row(r,'A21',['Suma de aportes − VaR (€)','=Cuantiles!F24']);num(r,'B21');warn(r,'B21','=ABS(B21)>0.005');
+ put(r,'C21','Control');put(r,'D21','=IF(ABS(B21)<0.005,"Cuadra","Revisar")');rg(r,'C21:D21').format.horizontalAlignment='center';
+ fill(r,'A21:D21',tint);font(r,'D21',{bold:true,color:sea});warn(r,'D21','=D21="Revisar"');
  rg(r,'C17').format.horizontalAlignment='center';rg(r,'D7:D8').format.horizontalAlignment='center';
  await finish(w,r,1,{Resultados:'A1:D21',Posiciones:'A1:G30',Escenarios:'A1:R14',Cuantiles:'A1:G39'});
 }
@@ -269,7 +271,7 @@ if(!only||only==='2'){
   num(k,'D'+(p+2)+':E'+(p+4),pct);num(k,'F'+(p+2)+':H'+(p+4),dec);num(k,'C'+(p+7)+':H'+(p+9),covfmt);fill(k,'F'+(p+7)+':H'+(p+9),pale);
   const x=p+2;row(k,'B'+(p+10),['Determinante de ρ','=1+2*G'+x+'*H'+x+'*H'+(x+1)+'-G'+x+'^2-H'+x+'^2-H'+(x+1)+'^2']);num(k,'C'+(p+10),dec);warn(k,'C'+(p+10),'=C'+(p+10)+'<=0');
  }
- note(k,40,'C:E contienen la covarianza muestral escalada. Las tres últimas columnas forman L, con L × Lᵀ igual a esa matriz.');
+ note(k,40,'C:E contienen la covarianza muestral escalada. Las tres últimas columnas forman L, con L por su transpuesta igual a esa matriz.');
  // El P&G condicionado al shock estandarizado de BBVA es normal. Newton resuelve F(q) = p.
  band(g,5,'H','2a y 2c    Distribución condicional y aproximación lineal');
  heads(g,6,['En euros salvo z','Reciente','Estrés','Cálculo']);
@@ -384,7 +386,7 @@ if(!only||only==='2'){
  note(a,29,'El consumo se mide frente al límite de riesgo. Los porcentajes de la plantilla usan el valor inicial de la cartera.');
  row(a,'B31',['Datos del escenario','=IF(COUNT(C6,E6,G6)=3,"Completos","Incompletos")']);warn(a,'C31','=C31="Incompletos"');
  result(r,30,[4,49,21,26]);
- put(r,'D1','Resultados con fórmula');put(r,'B1','Caso 2    Riesgo al 99 % a diez sesiones');font(r,'B1',{bold:true,color:navy});
+ put(r,'B1','Caso 2    Riesgo de la cartera con put');font(r,'B1',{bold:true,color:navy});
  put(r,'B4','2a    VaR de la ventana reciente');put(r,'C4','VaR (€)');put(r,'D4','% del valor inicial');put(r,'B5','Paramétrico delta-gamma-vega');put(r,'B6','Monte Carlo con revaloración completa');put(r,'B8','Impacto de la aproximación de primer orden');
  put(r,'B10','2c    Ventanas móviles de 252 sesiones');font(r,'B10',{bold:true,color:blue});put(r,'C10','VaR (€)');put(r,'D10','% del valor inicial');
  put(r,'B11','VaR paramétrico estresado');put(r,'B12','Inicio y fin de la ventana seleccionada');
@@ -393,20 +395,22 @@ if(!only||only==='2'){
   put(r,'D'+j,'=IFERROR(C'+j+'/Modelo!$E$10,"n.a.")');num(r,'C'+j,euros);num(r,'D'+j,pct2);
  }
  for(const x of ['C','D'])put(r,x+'12','=IF(Ejecucion!C24="Vigentes",Estres!'+(x==='C'?'D':'E')+'7,"n.a.")');num(r,'C12:D12',dte);
- band(r,14,'D','Apartados complementarios');
+ heads(r,14,['Otras respuestas','Importe (€)','% cartera o estado']);
  for(const [j,l,y] of [[15,'2b    VaR con correlación 0,90','MonteCarlo!H10'],[16,'2d    P&G del escenario adverso','Adverso!F15'],[17,'2e    Holgura frente al límite','Adverso!F24']]){
-   row(r,'B'+j,[l,'='+y,j===15?'MonteCarlo':j===16?'Adverso':'Adverso']);num(r,'C'+j);font(r,'D'+j,{color:sea})
+   row(r,'B'+j,[l,'='+y,j===17?'=Adverso!G24':'=IFERROR(C'+j+'/Modelo!$E$10,"n.a.")']);num(r,'C'+j);if(j!==17)num(r,'D'+j,pct2);else rg(r,'D17').format.horizontalAlignment='right'
  }
- band(r,19,'D','Cómo comprobar la plantilla');
- note(r,20,'Modelo valora la cartera. Cambios y Calibracion estiman la covarianza. DGV resuelve el cuantil.');
- note(r,21,'C8 resta al VaR de primer orden el VaR con gamma. D8 divide esa diferencia por el valor inicial.');
- note(r,22,'Sorteos revalora los escenarios del percentil. Estres elige el máximo de Ventanas y verifica su VaR.');
- note(r,23,'Python ordena los dos millones de simulaciones y puntúa las 4.443 ventanas. Véase Ejecucion.');
+ band(r,19,'D','Comprobación de los resultados');
+ row(r,'B20',['Valor inicial de la cartera (€)','=Modelo!E10','=Modelo!G7']);num(r,'C20');num(r,'D20',dte);
+ row(r,'B21',['VaR de primer orden (€)','=DGV!C13','Sin gamma']);num(r,'C21');
+ row(r,'B22',['Rangos del percentil de Monte Carlo','=Sorteos!D10','=Sorteos!D11']);num(r,'C22:D22',int);
+ row(r,'B23',['Consumo del límite','=Adverso!E24','=Adverso!D24']);num(r,'C23',pct2);num(r,'D23','#,##0.00" €"');
+ note(r,24,'C8 es la diferencia entre C21 y C5. Las filas 5 a 16 expresan los porcentajes sobre C20.');
  row(r,'B25',['Rangos y ventanas de la ejecución','=Ejecucion!C24']);warn(r,'C25','=C25<>"Vigentes"');total(r,'B25:C25');
- note(r,26,'Si cambia el modelo, hay que repetir en Python la ordenación y el barrido antes de usar sus resultados.');
+ note(r,26,'Python selecciona los rangos y calcula el VaR por ventana. Ejecucion indica si hay que repetir ese cálculo.');
  for(const area of ['B5:B6','B8','B11:B12']){fill(r,area,'#DEEDF6');font(r,area,{color:navy,bold:true})}
  rg(r,'D15:D17').format.horizontalAlignment='center';rg(r,'D1').format.horizontalAlignment='center';
- put(r,'C1','Respuestas');font(r,'C1',{color:navy,bold:true});rg(r,'C1').format.horizontalAlignment='center';
- put(r,'D1','Cálculo enlazado');
+ put(r,'C1','=Modelo!G14');num(r,'C1','0%" de confianza"');font(r,'C1',{color:navy,bold:true});rg(r,'C1').format.horizontalAlignment='center';
+ put(r,'D1','=Modelo!E14');num(r,'D1','0" sesiones"');rg(r,'D1').format.horizontalAlignment='center';
+ font(r,'D1',{bold:true,color:navy});rg(r,'D21').format.horizontalAlignment='right';warn(r,'D17','=D17="Exceso"');
  await finish(w,r,2,{PlantillaResultados:'A1:D26',Modelo:'A1:G37',Cambios:'A1:K12',Calibracion:'A1:H40',DGV:'A1:P29',MonteCarlo:'A1:H30',Sorteos:'A1:U27',Estres:'A1:G26',Ventanas:'A1:G13',Adverso:'A1:H31',Ejecucion:'A1:G31'});
 }

@@ -71,7 +71,7 @@ def conciliar(libros, ejecucion, referencia=None):
         if f._external_links:
             raise ValueError("Se han detectado dependencias externas")
         if i == 2:
-            for ref in ("D5", "D6", "D8", "D11"):
+            for ref in ("D5", "D6", "D8", "D11", "D15", "D16", "C23"):
                 if "%" not in w[n][ref].number_format:
                     raise ValueError(f"Se esperaba formato porcentual en {ref}")
             for ref in ("C12", "D12"):
@@ -100,16 +100,20 @@ def conciliar(libros, ejecucion, referencia=None):
         if referencia:
             old = leer(referencia/archivo.name)
             validar(w.sheetnames[:len(old.sheetnames)], old.sheetnames, "Orden de hojas inicial")
-            for s in old.worksheets[:-1]:
+            fuentes = old.sheetnames[:old.sheetnames.index(n)]
+            for s in old.worksheets[:len(fuentes)]:
                 validar(list(w[s.title].values), list(s.values), "Datos de "+s.title)
             for cel, valor in objetivo.items():
                 validar(old[n][cel].value, valor, "Edición previa "+n+"!"+cel)
-            ficha["fuentes_iguales_a_referencia"] = old.sheetnames[:-1]
+            ficha["fuentes_iguales_a_referencia"] = fuentes
             ficha["respuestas_iguales_a_referencia"] = len(objetivo)
             old.close()
         if i == 1:
             ficha["escenarios"] = verificar_csv(w["Escenarios"], ejecucion/"escenarios_historicos.csv", 488, range(17))
-            extra = {"Resultados": {"B17": a["sin_danone"]["var"], "D17": c["var"]-a["sin_danone"]["var"], "B21": 0},
+            extra = {"Resultados": {"B17": a["sin_danone"]["var"], "D17": c["var"]-a["sin_danone"]["var"],
+                                     "B18": c["aportaciones"]["Danone"],
+                                     "D18": c["aportaciones"]["Danone"]-c["var"]+a["sin_danone"]["var"],
+                                     "B21": 0, "D21": "Cuadra"},
                      "Posiciones": {"F7": a["nominal_bono"], "F9": a["unidades_apple"], "F10": a["unidades_danone"]},
                      "Cuantiles": {"F24": 0, "G24": 0, "C12": c["n_cola"]}}
             for j, nombre in enumerate(["Bono", "Efectivo USD", "Apple", "Danone"], 19):
@@ -124,7 +128,9 @@ def conciliar(libros, ejecucion, referencia=None):
                     celda = f"U{fila+k}"
                     validar(w["Sorteos"][celda].value, -perdida, "Sorteos!"+celda)
             extra = {n: {"C15": mc["Rho"]["mc"], "C16": b["pnl_adverso_total"], "C17": b["holgura_limite"],
-                         "C25": "Vigentes"},
+                         "C25": "Vigentes", "C20": b["v0"], "D20": b["fecha"], "C21": b["var_primer_orden"],
+                         "C22": 20_000, "D22": 20_001, "C23": mc["Base"]["mc"]/b["limite"], "D23": b["limite"],
+                         "D15": mc["Rho"]["mc"]/b["v0"], "D16": b["pnl_adverso_total"]/b["v0"], "D17": "Dentro"},
                      "Modelo": {"E10": b["v0"], "G20": b["put_unitaria"], "C25": b["delta"], "C26": b["gamma"],
                                 "C27": b["vega"], "C30": b["tiempo_eur"], "C34": b["cuadratico"]},
                      "DGV": {"C13": b["var_primer_orden"], "C18": 0, "D18": 0},
@@ -151,7 +157,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--libros", type=Path, default=Path("."))
     p.add_argument("--ejecucion", type=Path, required=True)
-    p.add_argument("--referencia", type=Path, help="Directorio opcional con los dos libros de edicion-v1-03")
+    p.add_argument("--referencia", type=Path, help="Directorio opcional con los libros de la edición anterior")
     args = p.parse_args()
     informe = conciliar(args.libros, args.ejecucion, args.referencia)
     texto = json.dumps(informe, ensure_ascii=False, indent=2)+"\n"
