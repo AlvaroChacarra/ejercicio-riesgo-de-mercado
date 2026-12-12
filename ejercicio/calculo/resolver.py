@@ -58,7 +58,7 @@ def resumen_historico(pnl, fx):
     aportes = -(1 - fraccion) * pnl[total == inferior].mean(axis=0)
     aportes -= fraccion * pnl[total == superior].mean(axis=0)
     individual = -np.quantile(pnl, .05, axis=0, method="weibull")
-    cola = total[total <= limite]
+    cola = total[total < limite]
     var, ear, es = -limite, cuantil(total, .95), -float(cola.mean())
     assert es >= var and np.isclose(aportes.sum(), var, atol=1e-8, rtol=0)
     return {
@@ -194,7 +194,7 @@ def rango_ventanas(cov, lineal, gamma, tiempo):
             "margen_segunda_eur": float(valores[orden[0]] - valores[orden[1]])}
 
 
-def caso2(salida):
+def caso2(salida, n_principal):
     wb = libro("MEFC Datos ejercicios riesgo mercado 2026.xlsx")
     datos = list(wb["Datos_ejercicio"].iter_rows(min_row=4, max_row=4697, min_col=2, max_col=5, values_only=True))[::-1]
     wb.close()
@@ -240,7 +240,8 @@ def caso2(salida):
     var_lineal = float(-tiempo - norm.ppf(.01)*np.sqrt(lineal @ cov10 @ lineal))
     error_lineal = var_exacto(cov10, lineal, 0, tiempo) - var_lineal
     assert abs(error_lineal) < 1e-5
-    normales = np.random.default_rng(SEMILLA).standard_normal((MUESTRAS[-1], 3))
+    muestras = sorted({*MUESTRAS, n_principal})
+    normales = np.random.default_rng(SEMILLA).standard_normal((n_principal, 3))
 
     def valorar(x):
         b, tef, vol = (b0*(1+x[:, 0]), tef0*(1+x[:, 1]), sigma0+x[:, 2])
@@ -260,9 +261,9 @@ def caso2(salida):
         assert np.max(np.abs(z_media)) < 5 and error_cov < .012
         pnl, n_vol, n_spot = valorar(x)
         total = pnl.sum(axis=1)
-        vars = [-cuantil(total[:n], .01) for n in MUESTRAS]
-        mc[nombre] = {"var_200000": vars[0], "var_400000": vars[1],
-                      "cambio_muestra_eur": vars[1]-vars[0], "media_simulada": promedio.tolist(),
+        vars = {f"var_{n}": -cuantil(total[:n], .01) for n in muestras}
+        mc[nombre] = {**vars, "var_principal": vars[f"var_{n_principal}"],
+                      "cambio_muestra_eur": vars["var_400000"]-vars["var_200000"], "media_simulada": promedio.tolist(),
                       "max_error_cov_estandarizada": float(error_cov), "z_media": z_media.tolist(),
                       "cov_simulada": observada.tolist(), "vol_no_positivas": n_vol, "spots_no_positivos": n_spot}
         if nombre == "base":
@@ -303,7 +304,8 @@ def caso2(salida):
             "var_dgv": var_dgv, "var_primer_orden": var_lineal, "impacto_primer_orden": var_lineal-var_dgv,
             "error_control_normal": error_lineal, "var_simulacion_polinomio": var_pol, "cola_en_cuantil_dgv": probabilidad,
             "cov_dia": cov1.tolist(), "cov_10": cov10.tolist(), "cov_10_rho_090": cov90.tolist(),
-            "correlacion": rho.tolist(), "correlacion_090": rho90.tolist(), "autovalores_090": eig.tolist(), "mc": mc,
+            "correlacion": rho.tolist(), "correlacion_090": rho90.tolist(), "autovalores_090": eig.tolist(),
+            "n_principal_mc": n_principal, "mc": mc,
             "estres": ventana(mejor, var252), "estres_solo_acciones": ventana(int(orden_acciones[0]), var_acciones),
             "rango_solo_acciones_en_ventana_ganadora": int(rank_acciones[mejor]),
             "var_solo_acciones_en_ventana_ganadora": float(var_acciones[mejor]),
@@ -311,13 +313,16 @@ def caso2(salida):
             "ventanas": len(cov252), "controles_ventanas": control252, "controles_ventanas_sensibilidad": control_sens,
             "pnl_adverso": dict(zip(["BBVA", "Telefónica", "Put BBVA"], pnl_adverso[0].tolist())),
             "pnl_adverso_total": float(pnl_adverso.sum()), "limite": LIMITE,
-            "holgura_limite": LIMITE - mc["base"]["var_400000"]}
+            "holgura_limite": LIMITE - mc["base"]["var_principal"]}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--salida", type=Path, required=True, help="Carpeta donde escribir el soporte de la ejecución")
+    parser.add_argument("--escenarios", type=int, default=MUESTRAS[-1], help="Tamaño principal de Monte Carlo")
     args = parser.parse_args()
+    if args.escenarios < MUESTRAS[-1]:
+        parser.error("El tamaño principal debe conservar al menos los 400.000 escenarios de control.")
     huellas = {nombre: sha256((ORIGINALES/nombre).read_bytes()).hexdigest() for nombre in FUENTES}
     if huellas != FUENTES:
         raise ValueError("Las huellas de las fuentes no coinciden con el plan v1.")
@@ -331,7 +336,7 @@ def main():
             filterwarnings("ignore", message="Unknown extension is not supported and will be removed")
             resultados = {"plan": "v1", "commit_plan": "468408e", "fuentes_sha256": huellas,
                           "numpy": np.__version__, "scipy": scipy.__version__, "semilla": SEMILLA,
-                          "caso1": caso1(provisional), "caso2": caso2(provisional)}
+                          "caso1": caso1(provisional), "caso2": caso2(provisional, args.escenarios)}
         (provisional / "resultados.json").write_text(
             json.dumps(resultados, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
         provisional.rename(args.salida.resolve())

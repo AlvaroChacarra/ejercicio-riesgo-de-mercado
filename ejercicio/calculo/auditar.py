@@ -4,6 +4,7 @@ import argparse
 import csv
 import json
 from pathlib import Path
+from warnings import catch_warnings, filterwarnings
 
 import numpy as np
 from openpyxl import load_workbook
@@ -36,7 +37,7 @@ def auditar_historico(ruta, base):
     for nombre, muestra in (("con_danone", escenarios), ("sin_danone", pnl[:, :3].sum(axis=1))):
         resultado = base[nombre]
         q = percentil_excel(muestra, .05)
-        medidas = [-q, -percentil_excel(fx, .05), percentil_excel(muestra, .95), -muestra[muestra <= q].mean()]
+        medidas = [-q, -percentil_excel(fx, .05), percentil_excel(muestra, .95), -muestra[muestra < q].mean()]
         np.testing.assert_allclose(medidas, [resultado[k] for k in ("var", "var_fx", "ear", "es")], atol=1e-8, rtol=0)
         valores[nombre] = {"var_exc": -q, "var_inc_sensibilidad": float(-np.percentile(muestra, 5))}
     # Cambia solo el nominal: P&L del bono proporcional al nominal fijo.
@@ -104,20 +105,33 @@ def auditar_opciones(ruta, caso, seed):
     var_alterno = var_condicionando_en_componente_lineal(comprobada, coef, caso["cuadratico"], caso["tiempo_eur"])
     np.testing.assert_allclose(var_alterno, caso["var_dgv"], atol=1e-4, rtol=0)
     z = np.random.default_rng(seed).standard_normal((2_000_000, 3))
-    control_mc = {}
-    for nombre, cov in (("base", comprobada), ("rho_090", np.array(caso["cov_10_rho_090"]))):
+
+    def pnl_simulado(cov, con_put=True):
         a = z @ np.linalg.cholesky(cov).T
         b, t = strike*(1+a[:, 0]), caso["spot_telefonica"]*(1+a[:, 1])
         v = sigma+a[:, 2]
         assert np.all((b > 0) & (t > 0) & (v > 0))
-        total = 30_000*(b + precio(b, v, t1)) + 50_000*t - v0
-        principal = total[:400_000]
-        var = -percentil_excel(principal, .01)
-        np.testing.assert_allclose(var, caso["mc"][nombre]["var_400000"], atol=1e-7, rtol=0)
-        orden = np.sort(principal)
+        total = 30_000*(b-strike) + 50_000*(t-caso["spot_telefonica"])
+        if con_put:
+            total += 30_000*(precio(b, v, t1)-p0)
+        return total
+
+    def cuantificar(muestra_mc):
+        orden = np.sort(muestra_mc)
         inferior, superior = binom.ppf([.025, .975], len(orden), .01).astype(int)
-        control_mc[nombre] = {"var": var, "intervalo_mc_95": [-orden[superior], -orden[inferior-1]],
-                              "var_2_millones": -percentil_excel(total, .01)}
+        return {"var": float(-np.quantile(orden, .01, method="weibull")),
+                "intervalo_mc_95": [-orden[superior], -orden[inferior-1]]}
+
+    control_mc = {}
+    for nombre, cov in (("base", comprobada), ("rho_090", np.array(caso["cov_10_rho_090"]))):
+        total = pnl_simulado(cov)
+        parcial, principal = cuantificar(total[:400_000]), cuantificar(total)
+        np.testing.assert_allclose(parcial["var"], caso["mc"][nombre]["var_400000"], atol=1e-7, rtol=0)
+        extensivo = caso["mc"][nombre].get("var_2000000")
+        if extensivo is not None:
+            np.testing.assert_allclose(principal["var"], extensivo, atol=1e-7, rtol=0)
+        control_mc[nombre] = {**parcial, "var_2_millones": principal["var"],
+                              "intervalo_2_millones_95": principal["intervalo_mc_95"]}
     bbva, tef = .82*strike, .88*caso["spot_telefonica"]
     pnl_adverso = 30_000*(bbva+precio(bbva, sigma+.10, t1)) + 50_000*tef - v0
     np.testing.assert_allclose(pnl_adverso, caso["pnl_adverso_total"], atol=1e-7, rtol=0)
@@ -134,11 +148,30 @@ def auditar_opciones(ruta, caso, seed):
     ventanas = leer_csv(ruta / "ventanas_estres.csv")
     cambios_imputacion = np.array([float(r["VaR sensibilidad volatilidad EUR"]) - float(r["VaR con put EUR"])
                                   for r in ventanas])
+    ruta_excel = Path(__file__).resolve().parents[2] / "resources/originales/MEFC Datos ejercicios riesgo mercado 2026.xlsx"
+    with catch_warnings():
+        filterwarnings("ignore", message="Unknown extension is not supported and will be removed")
+        wb = load_workbook(ruta_excel, read_only=True, data_only=True)
+        estres = caso["estres"]
+        niveles = np.array([fila[1:] for fila in wb["Datos_ejercicio"].iter_rows(
+            min_row=4, max_row=4697, min_col=2, max_col=5, values_only=True)
+            if estres["inicio"] <= fila[0].date().isoformat() <= estres["fin"]][::-1])
+        wb.close()
+    assert niveles.shape == (252, 3)
+    cambios = np.diff(niveles, axis=0)
+    cambios[:, :2] /= niveles[:-1, :2]
+    cov_estres = 10*np.cov(cambios.T)
+    contrastes = {
+        "mercado_seis_sesiones": cuantificar(pnl_simulado(comprobada * .6)),
+        "mercado_reciente_sin_put": cuantificar(pnl_simulado(comprobada, con_put=False)),
+        "ventana_estres_revaloracion_completa": cuantificar(pnl_simulado(cov_estres)),
+    }
     return {"var_dgv_condicionando_en_y": var_alterno, "monte_carlo": control_mc,
             "pnl_adverso_independiente": pnl_adverso, "sensibilidad_dgv_seis_incrementos": var_dgv_seis,
             "sensibilidad_raiz_del_tiempo": {"dgv_un_dia": var_dgv_un_dia,
                                             "un_dia_por_raiz_de_diez": var_dgv_un_dia*np.sqrt(10)},
             "pnl_adverso_alternativas_volatilidad": adverso_vol,
+            "contrastes_mc_2_millones": contrastes,
             "delta_neto_acciones_bbva": 30_000 * (1 + caso["delta"]),
             "vega_eur_por_punto": 30_000*caso["vega"]/100,
             "ventanas_con_cambio_vol_mayor_1cent": int((abs(cambios_imputacion) > .01).sum()),

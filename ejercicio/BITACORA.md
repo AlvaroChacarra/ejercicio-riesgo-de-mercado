@@ -1,6 +1,6 @@
 # Bitácora del ejercicio
 
-Plan vigente: **v1**. La siguiente acometida aplicará las decisiones de abajo a los dos casos y producirá una primera resolución reproducible. [Plan de ejecución](README.md)
+Plan vigente: **v1**, con los ajustes de la tercera acometida. [Plan de ejecución](README.md)
 
 ## Consulta a Alexandra Cortés
 
@@ -69,6 +69,22 @@ Se revisó la entrega del commit `fdf99b1` con los datos originales y tres recá
 | Excel | Se retiró de la copia del caso 1 el nombre oculto roto `SpreadsheetBuilder_2` y su vínculo externo huérfano. Ninguna fórmula lo usaba. El caso 2 abre en `PlantillaResultados`. Se reabrieron las copias y se comprobaron todas las hojas, datos, fórmulas y celdas de resultados frente a v1-01. |
 
 **Decisiones para iterar.** Priorizar la confirmación del horizonte y el tratamiento del corto de Danone. Revisar la interpretación de la casilla de primer orden al recibir la respuesta de Alexandra. Para una validación de uso habitual, contrastar los pronósticos con P&L realizados al mismo horizonte y seguir poblaciones de estrés cercanas. Los controles de convergencia de esta acometida miden consistencia numérica y precisión de simulación.
+
+### 12/12/2026 · Tercera acometida v1-03
+
+Se parte del commit `0a9de23`. La búsqueda acotada al remitente de la asignatura no devolvió una respuesta a las aclaraciones. Se aplican los supuestos provisionales de cartera y horizonte y se documentan sus sensibilidades. [Soporte reproducible](calculo/README.md)
+
+| Supuesto | Contraste | Decisión respecto a v1-02 |
+| --- | --- | --- |
+| Histórico, horizonte y Danone | Una sesión da 29.909,72 EUR. Diez intervalos históricos darían 86.807,66 EUR. Sin Danone, 25.499,89 EUR. El VaR con nominal del bono de 1.000.000 EUR sería 29.914,39 EUR. | Mantener una sesión, cartera del Excel y valor de mercado inicial. La hoja RVFXTI de Knop respalda VaR histórico de una sesión y el PDF remite a la cartera del Excel. Una aclaración del horizonte tiene prioridad sobre el matiz de nominal. |
+| Histórico, cola | Las hojas RV y RVFX de Knop usan percentil exclusivo y media estricta de los P&L inferiores al cuantil. | Adoptar la desigualdad estricta en el soporte. Permanecen 24 escenarios de cola y ES de 38.219,41 EUR. |
+| Caso 2, tamaño Monte Carlo | El intervalo al 95 % del error de simulación del VaR reciente pasa de 41.831,14–42.173,61 EUR a 41.898,62–42.055,79 EUR. Dos millones de escenarios conservan el prefijo de v1-02 y la estructura de Cholesky y revaloración completa del material de Cortés (págs. 21–24). | Adoptar dos millones. VaR reciente **41.972,52 EUR** (−31,52 EUR) y VaR con correlación 0,90 **53.136,58 EUR** (−52,55 EUR). El Excel cambia solo `C6:D6`. |
+| Caso 2, horizonte de mercado y cobertura | Con seis sesiones hipotéticas y el mismo reloj de la put, el VaR MC baja a 33.967,91 EUR. Con diez sesiones y sin la put sube a 84.427,88 EUR. | Conservar diez sesiones para los factores y diez días naturales para la put hasta aclaración. Mostrar la cartera sin cobertura como contraste, sin modificar la cartera exigida. |
+| Caso 2, estrés | La revaloración completa bajo la covarianza de la ventana ganadora da 85.335,12 EUR, frente a 81.239,49 EUR DGV. La imputación de 2022 no mueve el máximo. | Mantener el DGV al 99 % como cifra reglada por el enunciado y el histórico facilitado como base. Incorporar el contraste de revaloración para dimensionar el sesgo posible de aproximación en estrés. |
+
+El VaR DGV reciente (42.125,42 EUR), el impacto de primer orden, las fechas de estrés y la pérdida adversa de 54.914,24 EUR se mantienen. El límite usa 16,79 % y deja 208.027,48 EUR de holgura. Se verificaron las huellas de entrada, la reproducción independiente del Monte Carlo de dos millones y los cambios de las dos celdas frente a v1-02. El caso 1 se conservó byte a byte. El caso 2 conserva sus hojas fuente, fórmulas, tipos y formato. La nota sigue ocupando una página.
+
+**Limpieza.** La copia de trabajo conserva solo ejecución y entrega vigentes. v1-01 se recupera del commit `fdf99b1` y v1-02 de `0a9de23`. Los originales locales de la asignatura se conservan para reproducir los cálculos.
 
 Al cerrar cada acometida, añadir una entrada debajo y conservar las anteriores. Si cambia un supuesto o una fuente, indicar qué caso, celdas y conclusiones se ven afectados. Guardar evidencia suficiente para comparar con la ejecución previa. Los valores publicados en las plantillas, la memoria y la nota deben proceder de la misma ejecución elegida.
 
