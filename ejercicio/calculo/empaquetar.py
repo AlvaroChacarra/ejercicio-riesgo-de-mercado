@@ -1,4 +1,4 @@
-"""Genera un único ZIP de corrección desde una reproducción de v1-04 ya verificada."""
+"""Genera un único ZIP de corrección desde una reproducción de v1-05 ya verificada."""
 import argparse
 from hashlib import sha256
 import json
@@ -8,8 +8,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from verificar_entrega import conciliar
 
 CALCULO = Path(__file__).resolve().parent
-ENTREGA = CALCULO.parent/"entrega"/"edicion-v1-04"
-ANTERIOR = ENTREGA.parent/"edicion-v1-03"
+ENTREGA = CALCULO.parent/"entrega"/"edicion-v1-05"
 INSTRUCCIONES = """# Cálculo y controles
 
 Los dos Excel se pueden abrir directamente. Para repetir el cálculo basta con los libros y los programas de esta carpeta. No se requieren macros, servicios externos ni ficheros adicionales de la asignatura.
@@ -29,14 +28,14 @@ El primer programa usa exclusivamente las hojas de partida y las condiciones del
 - `escenarios_historicos.csv` vincula cada P&G con las dos filas de Series. `calibracion_reciente.csv` contiene los 503 cambios diarios.
 - `ventanas_estres.csv` recoge las fechas y los tres rankings. `sorteos.csv` identifica los vectores que fijan los cuantiles y los intervalos de simulación. Los CSV usan punto decimal y punto y coma como separador.
 - `recalculo.json` reúne parámetros y resultados. `contraste.json` incluye la revaloración completa por integración y las comprobaciones del percentil. `auditoria.json` incluye las sensibilidades de horizonte, cartera sin put y volatilidad. `conciliacion.json` resume la revisión de las celdas y las series.
-- Para regenerar la memoria se necesita además ReportLab 4.4.9 y una fuente compatible. Con Lato Regular y Bold en la carpeta de trabajo, ejecutar `python Calculo/memoria_entrega.py replica Memoria.pdf`.
+- Para regenerar la memoria instalar también ReportLab 4.4.9 y Matplotlib 3.10.8. Con Lato Regular y Bold en la carpeta de trabajo, ejecutar `python Calculo/memoria_entrega.py replica Memoria.pdf`.
 
 Los intervalos de Monte Carlo miden incertidumbre de simulación bajo un modelo fijo. Las variaciones numéricas de plataforma se comparan con tolerancia, antes de redondear a céntimos.
 """
 
 
 def empaquetar(ejecucion, salida):
-    control = conciliar(ENTREGA, ejecucion, ANTERIOR)
+    control = conciliar(ENTREGA, ejecucion)
     datos = json.loads((ejecucion/"recalculo.json").read_text(encoding="utf-8"))
     for archivo, huella in datos["fuentes_sha256"].items():
         if sha256((ENTREGA/archivo).read_bytes()).hexdigest() != huella:
