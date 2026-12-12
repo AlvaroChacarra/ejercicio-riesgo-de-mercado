@@ -114,3 +114,15 @@ Base de la revisión: entrega v1-03 del merge `f529e03`. Se revisaron las cuatro
 | Pendiente | Maquetación y prueba final | Aplicar el perfil a una nueva copia, comprobar PDF y Excel visualmente y conciliar las veinte respuestas con v1-03. |
 
 Se incorporaron el perfil, el diagnóstico y el plan de cambios al repositorio. La maquetación está en estado de propuesta. Al aplicar un cambio, anotar el archivo o página, el estado, el motivo y la comprobación correspondiente.
+
+### 12/12/2026 · Edición de lectura aplicada
+
+Base numérica **v1-03**. Se creó una edición de entrega separada de las plantillas y la memoria usadas como referencia. [Mapa de corrección](<entrega/edicion-v1-03/Mapa de corrección.md>)
+
+| Estado | Elemento | Cambio y comprobación |
+| --- | --- | --- |
+| Aplicado y revisado | Memoria | Paleta azul, Arial incrustada, una respuesta al inicio de cada página y cuatro marcadores de navegación. La diferencia de primer orden se distingue de los VaR. El gráfico señala la ventana de estrés y la nota al comité ocupa una página autónoma. Se renderizaron y revisaron las cuatro páginas. |
+| Aplicado y conciliado | Dos Excel | Solo se editaron las hojas de resultados para incorporar Arial, ajustar anchos y añadir notas de moneda y primer orden. Quedaron configuradas áreas de impresión A4 a una página, con las marcas de respuesta originales. Se compararon las veinte celdas, sus tipos y sus formatos numéricos con v1-03. Las hojas fuente se conservaron byte a byte. |
+| Aplicado y comprobado | Soporte | El mapa enlaza cada apartado a su página, celdas o evidencia. La guía enumera los tres originales y el orden de reproducción. En una carpeta limpia se regeneraron el JSON de resultados, la auditoría y los tres CSV, todos idénticos byte a byte a v1-03. |
+
+El VaR histórico de **29.909,72 EUR**, el Monte Carlo reciente de **41.972,52 EUR**, el VaR estresado de **81.239,49 EUR** y los demás resultados corresponden a v1-03. [Conciliación editorial de los Excel](ejecuciones/v1-03/validacion_editorial_excel.json)

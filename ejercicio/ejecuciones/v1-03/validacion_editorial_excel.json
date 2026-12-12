@@ -1,0 +1,51 @@
+[
+  {
+    "archivo": "Caso 1 - VaR histórico.xlsx",
+    "hoja": "Resultados",
+    "celdas_conciliadas": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7",
+      "B8",
+      "C7",
+      "C8"
+    ],
+    "area_de_impresion": "'Resultados'!$A$1:$D$14",
+    "notas": {
+      "A12": "Cómo leer los resultados",
+      "A13": "Importes en EUR. El ratio EaR/VaR es un cociente.",
+      "A14": "Los activos se ordenan por VaR individual. C7:C8 muestran su aportación al VaR total."
+    },
+    "hojas_fuente_identicas": true,
+    "valores_y_formatos_numericos_v1_03": true
+  },
+  {
+    "archivo": "Caso 2 - Riesgo de mercado.xlsx",
+    "hoja": "PlantillaResultados",
+    "celdas_conciliadas": [
+      "C5",
+      "D5",
+      "C6",
+      "D6",
+      "C8",
+      "D8",
+      "C11",
+      "D11",
+      "C12",
+      "D12"
+    ],
+    "area_de_impresion": "'PlantillaResultados'!$A$1:$D$17",
+    "notas": {
+      "B14": "Cómo leer el impacto de primer orden",
+      "B15": "C8 = VaR de primer orden menos VaR delta-gamma-vega.",
+      "B16": "D8 = esa diferencia dividida por el valor inicial de la cartera.",
+      "B17": "C12 y D12 indican el inicio y el fin de la ventana estresada."
+    },
+    "hojas_fuente_identicas": true,
+    "valores_y_formatos_numericos_v1_03": true
+  }
+]
