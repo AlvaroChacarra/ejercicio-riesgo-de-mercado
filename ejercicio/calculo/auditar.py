@@ -25,7 +25,7 @@ def leer_csv(ruta):
         return list(csv.DictReader(file, delimiter=";"))
 
 
-def auditar_historico(ruta, base):
+def auditar_historico(ruta, base, original):
     filas = leer_csv(ruta / "escenarios_historicos.csv")
     activos = ["Bono", "Efectivo USD", "Apple", "Danone"]
     columnas = [f"P&L {a} EUR" for a in activos]
@@ -42,7 +42,6 @@ def auditar_historico(ruta, base):
         valores[nombre] = {"var_exc": -q, "var_inc_sensibilidad": float(-np.percentile(muestra, 5))}
     # Cambia solo el nominal: P&L del bono proporcional al nominal fijo.
     con_nominal_millon = escenarios + pnl[:, 0] * (1e6 / base["nominal_bono"] - 1)
-    original = Path(__file__).resolve().parents[2] / "resources/originales/VaR_Varios-AFI.xlsx"
     wb = load_workbook(original, read_only=True, data_only=True, keep_links=False)
     serie = wb["Series"]
     hoy = np.array(next(serie.iter_rows(min_row=2, max_row=2, min_col=2, max_col=9, values_only=True)))
@@ -85,7 +84,7 @@ def var_condicionando_en_componente_lineal(cov, coeficientes, gamma, tiempo):
     return -brentq(lambda x: cdf(x) - .01, -1e6, 1e6, xtol=1e-6)
 
 
-def auditar_opciones(ruta, caso, seed):
+def auditar_opciones(ruta, caso, seed, ruta_excel):
     filas = leer_csv(ruta / "calibracion_reciente.csv")
     muestra = np.array([[float(r[c]) for c in caso["orden_factores"]] for r in filas])
     comprobada = 10 * np.cov(muestra.T, ddof=1)
@@ -148,7 +147,6 @@ def auditar_opciones(ruta, caso, seed):
     ventanas = leer_csv(ruta / "ventanas_estres.csv")
     cambios_imputacion = np.array([float(r["VaR sensibilidad volatilidad EUR"]) - float(r["VaR con put EUR"])
                                   for r in ventanas])
-    ruta_excel = Path(__file__).resolve().parents[2] / "resources/originales/MEFC Datos ejercicios riesgo mercado 2026.xlsx"
     with catch_warnings():
         filterwarnings("ignore", message="Unknown extension is not supported and will be removed")
         wb = load_workbook(ruta_excel, read_only=True, data_only=True)
@@ -183,8 +181,16 @@ def main():
     parser.add_argument("--ejecucion", type=Path, required=True)
     ruta = parser.parse_args().ejecucion
     datos = json.loads((ruta/"resultados.json").read_text(encoding="utf8"))
-    auditoria = {"caso1": auditar_historico(ruta, datos["caso1"]),
-                 "caso2": auditar_opciones(ruta, datos["caso2"], datos["semilla"])}
+    from hashlib import sha256
+    from resolver import COPIAS, FUENTES, HUELLAS_COPIAS, ORIGINALES
+    carpeta, firmas = ((COPIAS, HUELLAS_COPIAS) if datos.get("origen") == "edicion-v1-03"
+                       else (ORIGINALES, FUENTES))
+    if datos["fuentes_sha256"] != firmas or any(
+            sha256((carpeta/n).read_bytes()).hexdigest() != h for n, h in firmas.items()):
+        raise ValueError("Fuentes distintas de las verificadas en la ejecución.")
+    fuente1, fuente2 = (carpeta/n for n in firmas if n.endswith(".xlsx"))
+    auditoria = {"caso1": auditar_historico(ruta, datos["caso1"], fuente1),
+                 "caso2": auditar_opciones(ruta, datos["caso2"], datos["semilla"], fuente2)}
     (ruta/"auditoria.json").write_text(json.dumps(auditoria, ensure_ascii=False, indent=2, allow_nan=False)
                                       + "\n", encoding="utf-8")
     print(ruta/"auditoria.json")

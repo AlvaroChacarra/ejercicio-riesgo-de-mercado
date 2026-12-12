@@ -2,22 +2,28 @@
 
 El ejercicio tiene dos casos. El primero mide el riesgo por simulación histórica de una cartera con renta fija, divisa y acciones. El segundo compara VaR paramétrico y Monte Carlo en una cartera de acciones con una put, y añade pruebas de correlación, estrés y escenarios.
 
+## Entrega vigente · v1-04
+
+[Memoria y nota al comité](<ejercicio/entrega/edicion-v1-04/Memoria - Riesgo de mercado.pdf>) · [Excel del caso 1](<ejercicio/entrega/edicion-v1-04/Caso 1 - VaR histórico.xlsx>) · [Excel del caso 2](<ejercicio/entrega/edicion-v1-04/Caso 2 - Riesgo de mercado.xlsx>) · [Mapa de corrección](<ejercicio/entrega/edicion-v1-04/Mapa de corrección.md>)
+
+Las veinte celdas de respuesta contienen fórmulas y coinciden con la edición auditada anterior. Los libros abren en resultados. Desde cada rótulo se puede saltar al cálculo. La memoria explica la decisión, el método y la procedencia de las cifras en el orden de los apartados.
+
 ## Dónde empezar
 
 | Para | Abrir |
 | --- | --- |
-| Leer qué se pide y qué hay que entregar | [Enunciado de noviembre de 2026](resources/originales/Afi_MEFC_EjercicioRiesgoMercado_2026.pdf) |
+| Consultar el enunciado de noviembre de 2026 | [Catálogo y ubicación de los originales del curso](resources/README.md) |
 | Localizar datos, celdas y ejemplos docentes | [Catálogo de recursos](resources/README.md) |
-| Ejecutar la primera resolución | [Plan v1 y criterios de validación](ejercicio/README.md) |
+| Revisar la especificación de cada caso | [Plan v1 y criterios de validación](ejercicio/README.md) |
 | Reproducir los resultados y la auditoría | [Soporte de cálculo](ejercicio/calculo/README.md) |
 | Consultar las decisiones vigentes y seguir las iteraciones | [Bitácora](ejercicio/BITACORA.md) |
-| Preparar la versión para el corrector | [Perfil de entrega y mejoras propuestas](ejercicio/PERFIL-DE-ENTREGA.md) |
+| Revisar el formato de la entrega | [Perfil de entrega](ejercicio/PERFIL-DE-ENTREGA.md) |
 | Retomar el proyecto en una sesión de Codex | [Guía del repositorio](AGENTS.md) |
 
 ## Estado y alcance
 
-La entrega vigente es la **edición de lectura de v1-03**. La memoria y las plantillas están preparadas para corrección y las cifras corresponden a la ejecución auditada de dos millones de escenarios. [Mapa de corrección](<ejercicio/entrega/edicion-v1-03/Mapa de corrección.md>) · [Bitácora de formato](ejercicio/BITACORA.md#bitácora-de-formato)
+El VaR histórico al 95 % a una sesión es **29.909,72 €** con Danone y **25.499,89 €** sin el corto. En el caso 2, el VaR Monte Carlo al 99 % a diez sesiones es **41.972,52 €**. El VaR delta-gamma-vega es **42.125,42 €** con la ventana reciente y **81.239,49 €** en estrés.
 
-Entrega vigente. [Excel del caso 1](<ejercicio/entrega/edicion-v1-03/Caso 1 - VaR histórico.xlsx>) · [Excel del caso 2](<ejercicio/entrega/edicion-v1-03/Caso 2 - Riesgo de mercado.xlsx>) · [Memoria con nota al comité](<ejercicio/entrega/edicion-v1-03/Memoria - Riesgo de mercado.pdf>)
+Se pueden recalcular los dos casos desde el clon usando las series incluidas en las plantillas. El [soporte de cálculo](ejercicio/calculo/README.md) permite generar un ZIP con las dos plantillas, la memoria, el mapa, el código y los archivos de comprobación. Se conserva la [edición v1-03](<ejercicio/entrega/edicion-v1-03/Mapa de corrección.md>) como referencia.
 
-Los PDF, Excel y Word suministrados están disponibles en esta copia local. Git registra las guías y el plan. Si se parte de otro clon, el catálogo indica cómo recuperar los archivos desde los adjuntos originales. [Organización y recuperación de fuentes](resources/README.md#recuperar-los-archivos-en-otro-clon)
+Los adjuntos originales se excluyen de Git. La validación v1-04 comprueba las series disponibles y los resultados bajo las [convenciones registradas](ejercicio/BITACORA.md#consulta-a-alexandra-cortés). Para verificar también los originales, sigue la [guía de recuperación](resources/README.md#recuperar-los-archivos-en-otro-clon).

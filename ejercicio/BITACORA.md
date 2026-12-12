@@ -1,6 +1,6 @@
 # Bitácora del ejercicio
 
-Plan vigente: **v1**, con los ajustes de la tercera acometida. [Plan de ejecución](README.md)
+**Plan v1 · Entrega vigente v1-04.** Se mantienen los criterios numéricos de la tercera acometida. La cuarta añade la verificación independiente y las plantillas con fórmulas. [Plan de ejecución](README.md) · [Mapa de corrección](<entrega/edicion-v1-04/Mapa de corrección.md>) · [Soporte](calculo/README.md)
 
 ## Consulta a Alexandra Cortés
 
@@ -86,6 +86,23 @@ El VaR DGV reciente (42.125,42 EUR), el impacto de primer orden, las fechas de e
 
 **Limpieza.** La copia de trabajo conserva solo ejecución y entrega vigentes. v1-01 se recupera del commit `fdf99b1` y v1-02 de `0a9de23`. Los originales locales de la asignatura se conservan para reproducir los cálculos.
 
+### 12/12/2026 · Cuarta acometida v1-04
+
+**Objetivo y punto de partida.** Aplicar el plan v1 en el commit `e6af4686546c9dd5e3eba80a42f8ab07a98736f2`. Verificar las cifras antes de cambiar la entrega. Conservar v1-03 y la edición de lectura como referencia.
+
+**Fuentes.** El clon no incluye el PDF del enunciado ni los dos Excel originales. Se verificaron las huellas SHA-256 de las dos copias `edicion-v1-03` y se recalculó desde sus hojas de mercado y las condiciones documentadas. La comprobación de los originales corresponde a la ejecución histórica. Esta revisión no renueva ese cotejo ni resuelve las cinco consultas pendientes. Se conservan el corto de Danone y la variante sin él, valor inicial del bono de un millón de euros, horizonte histórico de una sesión, diez sesiones de riesgo y diez días de plazo para la put, impacto firmado sobre el valor inicial y el dato de volatilidad original con su sensibilidad.
+
+**Validación previa.** Se ejecutaron `resolver.py --desde-repo` y `auditar.py`. Se cotejaron posiciones, 488 escenarios, 503 cambios y 4.443 ventanas con v1-03. Las veinte respuestas se mantienen a la precisión de entrega. Después se añadieron los siguientes contrastes.
+
+| Prueba | Resultado | Evidencia |
+| --- | --- | --- |
+| Caso 1, descuento relativo y retornos de posiciones ya convertidas a euros | Diferencia máxima inferior a 0,000001 € por posición. Los puestos 24 y 25 corresponden a las filas 233–234 y 187–188. El VaR de 29.909,72 € baja a 25.499,89 € sin el corto. | [Contraste del P&G y las dos pérdidas de corte](ejecuciones/v1-04/contraste.json) |
+| 2a y 2b, PCG64, semilla 42, dos millones de vectores comunes | Monte Carlo reciente de 41.972,52 € y 53.136,58 € con correlación 0,90. Al integrar la revaloración completa se obtienen 41.979,82 € en la base. De los 152,90 € entre DGV y simulación, 145,60 € corresponden a la aproximación frente a la integral y 7,30 € a la diferencia entre la integral y esta muestra. | [Sorteos del cuantil y del intervalo](ejecuciones/v1-04/sorteos.csv) · [Contraste por integración](ejecuciones/v1-04/contraste.json) |
+| 2c, 4.443 estimaciones por covarianza directa e integración en una malla independiente | La probabilidad del 1 % queda acotada al evaluar cada VaR con ±0,001 €. La ventana 18/02/2020–10/02/2021 conserva el máximo de 81.239,49 €, solo 0,69 € por encima de la segunda. La revaloración completa en esa ventana da 85.335,12 € por Monte Carlo. | [Resultados](ejecuciones/v1-04/recalculo.json) · [Sensibilidades](ejecuciones/v1-04/auditoria.json) |
+| 2d y 2e, revaloración por posición y consumo | El P&G es −54.914,24 €. La put compensa el 56,27 % de la pérdida en acciones. El límite se aplica al VaR Monte Carlo reciente, con consumo del 16,79 % y holgura de 208.027,48 €. | [Auditoría](ejecuciones/v1-04/auditoria.json) · [Mapa](<entrega/edicion-v1-04/Mapa de corrección.md>) |
+
+**Decisión.** Mantener las cifras anteriores. Publicar la [edición con fórmulas](entrega/edicion-v1-04/) y sus [controles](ejecuciones/v1-04/). Si la profesora aclara una convención, registrar aquí la respuesta, conservar esta edición y repetir los apartados afectados según la tabla de consultas.
+
 Al cerrar cada acometida, añadir una entrada debajo y conservar las anteriores. Si cambia un supuesto o una fuente, indicar qué caso, celdas y conclusiones se ven afectados. Guardar evidencia suficiente para comparar con la ejecución previa. Los valores publicados en las plantillas, la memoria y la nota deben proceder de la misma ejecución elegida.
 
 ```markdown
@@ -126,3 +143,15 @@ Base numérica **v1-03**. Se creó una edición de entrega separada de las plant
 | Aplicado y comprobado | Soporte | El mapa enlaza cada apartado a su página, celdas o evidencia. La guía enumera los tres originales y el orden de reproducción. En una carpeta limpia se regeneraron el JSON de resultados, la auditoría y los tres CSV, todos idénticos byte a byte a v1-03. |
 
 El VaR histórico de **29.909,72 EUR**, el Monte Carlo reciente de **41.972,52 EUR**, el VaR estresado de **81.239,49 EUR** y los demás resultados corresponden a v1-03. [Conciliación editorial de los Excel](ejecuciones/v1-03/validacion_editorial_excel.json)
+
+### 12/12/2026 · Edición con fórmulas y memoria de cinco páginas
+
+| Elemento | Cambio | Prueba de aceptación |
+| --- | --- | --- |
+| Caso 1 | Se añaden Posiciones, Escenarios y Cuantiles. Los diez campos de la plantilla enlazan al cálculo. Los rótulos llevan al detalle y B3 permite volver. | 8.923 fórmulas. Se verificaron los 488 escenarios completos, las dos atribuciones agregadas y los diez campos de salida. Al anular el corto, el VaR baja a 25.499,89 €, el de divisa permanece en 17.506,62 € y quedan siete factores. |
+| Caso 2 | Se reconstruyen valoración, griegas, covarianzas, Cholesky, cuantil condicional, revaloración de sorteos, selección de estrés, P&G adverso y consumo. Se añaden C15:C17 para 2b, 2d y 2e. Python conserva la ordenación masiva y el cálculo de las tablas de ventanas. | 24.328 fórmulas. Se cotejaron diez respuestas, las 503 filas de calibración, los 16 vectores seleccionados y las 4.443 ventanas. Con el límite en 40.000 € se muestra un exceso de 1.972,52 €. Sin aumento de volatilidad, el P&G pasa a −65.495,57 €. Al retirar las puts se desactivan los resultados sujetos a una nueva ordenación. |
+| Ambos libros | Se conservan el orden inicial, el contenido de Cartera, Series y Datos_ejercicio y las marcas de respuesta. Se definen áreas A4, enlaces internos y hoja activa de resultados. | Se reabrieron las copias con y sin los valores guardados. Se borraron las cachés de fórmulas en copias de prueba y se forzó el recálculo en LibreOffice Calc. Las veinte respuestas coinciden y no hay celdas con error. Se revisó la impresión de ambas plantillas. No se probó en Microsoft Excel de escritorio. |
+| Memoria | La página 1 demuestra la interpolación histórica. La 2 explica Black–Scholes y la aproximación. La 3 revalora los escenarios del percentil y separa el error de aproximación del de simulación. La 4 muestra la ventana máxima y el P&G adverso. La 5 es una nota autónoma al comité. | Cinco páginas A4 revisadas tras renderizar, cinco marcadores de navegación, texto seleccionable, fuente incrustada y referencias a las celdas por apartado. |
+| Reproducción | El ZIP separa la entrega del soporte y conserva las instrucciones para trabajar sin originales ni acceso al repositorio. | Se descomprimió en una carpeta limpia. Se regeneraron los cuatro CSV, resultados, auditoría, contraste y PDF, con coincidencia byte a byte en el entorno de prueba. Se volvieron a conciliar las plantillas. |
+
+[Conciliación y huellas de los dos libros](ejecuciones/v1-04/conciliacion.json) · [Reconstrucción del paquete](calculo/README.md)

@@ -1,6 +1,12 @@
 # Perfil de entrega para corrección
 
-## Estándar que queremos alcanzar
+## Aplicación en v1-04
+
+El [mapa de corrección](<entrega/edicion-v1-04/Mapa de corrección.md>) recoge la edición vigente. El caso 2a ocupa dos páginas para separar la valoración y el cuantil paramétrico de la revaloración por Monte Carlo. El apartado 2b acompaña a esta última. El estrés y el escenario están en la página 4, y la nota autónoma al comité en la 5. Las plantillas mantienen las hojas de partida, el orden y las veinte celdas de respuesta. Los enlaces de los rótulos abren los cálculos que justifican las cifras.
+
+El diagnóstico de v1-03 y las propuestas iniciales se conservan debajo como antecedente. [Comprobaciones de v1-04](BITACORA.md#bitácora-de-formato)
+
+## Estándar de entrega
 
 La entrega permite encontrar la respuesta, entender qué la explica y comprobar de dónde sale. El corrector puede recorrerla en el orden del enunciado y saltar directamente al apartado que esté revisando. La lectura funciona tanto en pantalla como en A4.
 
@@ -34,7 +40,7 @@ Ejemplo de voz para la nota. **El VaR habitual es de 41.972,52 €, el 16,79 % d
 
 ## Valoración de v1-03
 
-La base técnica está bien resuelta. Los dos Excel están cumplimentados, los supuestos provisionales están trazados y la memoria ya tiene cuatro páginas, tablas coherentes, un gráfico que aporta contexto y una nota al comité de una página. La secuencia de casos funciona y las cifras principales se pueden reproducir. [Memoria vigente](<entrega/v1-03/Memoria - Riesgo de mercado.pdf>) · [Soporte vigente](calculo/README.md)
+La base técnica está bien resuelta. Los dos Excel están cumplimentados, los supuestos provisionales están trazados y la memoria ya tiene cuatro páginas, tablas coherentes, un gráfico que aporta contexto y una nota al comité de una página. La secuencia de casos funciona y las cifras principales se pueden reproducir. [Memoria de referencia v1-03](<entrega/v1-03/Memoria - Riesgo de mercado.pdf>) · [Soporte de cálculo](calculo/README.md)
 
 La principal mejora es de lectura y navegación. En la página 2 se concentran valoración, calibración, dos metodologías, correlación y varias sensibilidades en bloques similares. El encabezado «VaR o diferencia» mezcla métricas que tienen interpretaciones distintas. En la página 3, el gráfico deja al lector la tarea de identificar el máximo y distinguirlo de los periodos cercanos. Las fuentes y rangos están documentados, pero la memoria todavía no ofrece una ruta directa de cada apartado a su celda o archivo de respaldo.
 

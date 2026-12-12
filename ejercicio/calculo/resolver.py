@@ -23,6 +23,12 @@ FUENTES = {
     "VaR_Varios-AFI.xlsx": "c798db7201c22372037f68c42f11bd076b51ee309bda7ff18040b94c38ab3307",
     "MEFC Datos ejercicios riesgo mercado 2026.xlsx": "4b55bc6ca0d72bff0ce39e416a92a76151435766ac74f8a8396cb0961d265f27",
 }
+# Fuente alternativa verificable en un clon. Solo se leen Cartera, Series y Datos_ejercicio.
+COPIAS = ROOT / "ejercicio" / "entrega" / "edicion-v1-03"
+HUELLAS_COPIAS = {
+    "Caso 1 - VaR histórico.xlsx": "70f8ceedc2640ce23511732eaf0fb397a03e8dd99ac8c6e0e14ffa17ee8d4152",
+    "Caso 2 - Riesgo de mercado.xlsx": "354de915086867226076f050cbf00aff1859c63d91757f901c04f2de0c0c268c",
+}
 ACTIVOS = ["Bono", "Efectivo USD", "Apple", "Danone"]
 FACTORES = ["Rendimiento BBVA", "Rendimiento Telefónica", "Cambio absoluto volatilidad"]
 SEMILLA = 42
@@ -30,10 +36,10 @@ MUESTRAS = (200_000, 400_000)
 LIMITE = 250_000
 
 
-def libro(nombre):
+def libro(ruta):
     with catch_warnings():
         filterwarnings("ignore", message="Unknown extension is not supported and will be removed")
-        return load_workbook(ORIGINALES / nombre, read_only=True, data_only=True, keep_links=False)
+        return load_workbook(ruta, read_only=True, data_only=True, keep_links=False)
 
 
 def escribir_csv(salida, nombre, columnas, filas):
@@ -71,8 +77,8 @@ def resumen_historico(pnl, fx):
     }
 
 
-def caso1(salida):
-    wb = libro("VaR_Varios-AFI.xlsx")
+def caso1(salida, fuente=ORIGINALES / "VaR_Varios-AFI.xlsx"):
+    wb = libro(fuente)
     sheet = wb["Series"]
     actual = np.asarray(next(sheet.iter_rows(min_row=2, max_row=2, min_col=2, max_col=9, values_only=True)), dtype=float)
     historico = np.array(list(sheet.iter_rows(min_row=5, max_row=493, min_col=2, max_col=9, values_only=True)))
@@ -194,8 +200,8 @@ def rango_ventanas(cov, lineal, gamma, tiempo):
             "margen_segunda_eur": float(valores[orden[0]] - valores[orden[1]])}
 
 
-def caso2(salida, n_principal):
-    wb = libro("MEFC Datos ejercicios riesgo mercado 2026.xlsx")
+def caso2(salida, n_principal, fuente=ORIGINALES / "MEFC Datos ejercicios riesgo mercado 2026.xlsx"):
+    wb = libro(fuente)
     datos = list(wb["Datos_ejercicio"].iter_rows(min_row=4, max_row=4697, min_col=2, max_col=5, values_only=True))[::-1]
     wb.close()
     fechas = [r[0].date().isoformat() for r in datos]
@@ -319,12 +325,15 @@ def caso2(salida, n_principal):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--salida", type=Path, required=True, help="Carpeta donde escribir el soporte de la ejecución")
-    parser.add_argument("--escenarios", type=int, default=MUESTRAS[-1], help="Tamaño principal de Monte Carlo")
+    parser.add_argument("--escenarios", type=int, default=2_000_000, help="Tamaño principal de Monte Carlo")
+    parser.add_argument("--desde-repo", action="store_true", help="Usar las series conservadas en la edición v1-03")
     args = parser.parse_args()
     if args.escenarios < MUESTRAS[-1]:
         parser.error("El tamaño principal debe conservar al menos los 400.000 escenarios de control.")
-    huellas = {nombre: sha256((ORIGINALES/nombre).read_bytes()).hexdigest() for nombre in FUENTES}
-    if huellas != FUENTES:
+    carpeta, esperadas = (COPIAS, HUELLAS_COPIAS) if args.desde_repo else (ORIGINALES, FUENTES)
+    huellas = {nombre: sha256((carpeta/nombre).read_bytes()).hexdigest() for nombre in esperadas}
+    fuente1, fuente2 = (carpeta/n for n in esperadas if n.endswith(".xlsx"))
+    if huellas != esperadas:
         raise ValueError("Las huellas de las fuentes no coinciden con el plan v1.")
     if args.salida.exists():
         parser.error("Usa una ruta nueva para conservar los resultados de la ejecución anterior.")
@@ -336,7 +345,9 @@ def main():
             filterwarnings("ignore", message="Unknown extension is not supported and will be removed")
             resultados = {"plan": "v1", "commit_plan": "468408e", "fuentes_sha256": huellas,
                           "numpy": np.__version__, "scipy": scipy.__version__, "semilla": SEMILLA,
-                          "caso1": caso1(provisional), "caso2": caso2(provisional, args.escenarios)}
+                          "caso1": caso1(provisional, fuente1), "caso2": caso2(provisional, args.escenarios, fuente2)}
+            if args.desde_repo:
+                resultados["origen"] = "edicion-v1-03"
         (provisional / "resultados.json").write_text(
             json.dumps(resultados, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
         provisional.rename(args.salida.resolve())
