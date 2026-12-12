@@ -54,6 +54,22 @@ Se ejecutó el plan v1 del commit `468408e` con los supuestos provisionales. La 
 
 **Siguiente iteración.** Aplicar una eventual aclaración desde el primer cálculo afectado, con v1-01 como referencia. Las sensibilidades de Danone y de volatilidad ya permiten comparar dos de las decisiones sin alterar los originales.
 
+### 12/12/2026 · Segunda acometida v1-02
+
+Se revisó la entrega del commit `fdf99b1` con los datos originales y tres recálculos independientes. Se mantiene la configuración provisional de v1-01. El JSON de resultados y los tres CSV se reprodujeron byte a byte. **El cambio en las veinte celdas de resultados es cero.** Las copias v1-02 de los libros y la memoria se guardan junto a la entrega anterior. [Soporte de auditoría](calculo/README.md)
+
+| Bloque | Hallazgo y corrección frente a v1-01 |
+| --- | --- |
+| Caso 1 | La revaloración independiente confirmó el VaR de 29.909,72 EUR y el ES de 38.219,41 EUR. Quedan explícitas las tres lecturas de riesgo por posición. Apple tiene el mayor VaR individual de 26.804,08 EUR. Danone aporta más al VaR agregado, 14.431,40 EUR. Retirar Danone reduce el VaR en 4.409,83 EUR. El VaR de divisa es una sensibilidad aislada. |
+| Horizonte y convenciones del caso 1 | La memoria identifica el índice sin fechas y la discrepancia PDF–Excel. Con nominal de 1.000.000 EUR, el VaR sería 29.914,39 EUR. Con shocks entre niveles separados por diez sesiones, 86.807,66 EUR. El percentil inclusivo daría 29.638,35 EUR. Se mantiene el caso base de una sesión y percentil exclusivo según el ejemplo docente. |
+| Caso 2a y 2b | El cuantil DGV se verificó condicionando en el componente lineal e integrando entre las raíces cuadráticas. La memoria corrige la lectura del diferencial de 121,38 EUR. El intervalo de simulación al 95 % con 400.000 escenarios, 41.831,14–42.173,61 EUR, abarca el DGV. Dos millones de escenarios dan 41.972,52 EUR y 53.136,58 EUR con correlación 0,90. Ambos son controles y se conserva la muestra del plan para las cifras de entrega. |
+| Escalado y exposición del caso 2 | El DGV de una sesión multiplicado por √10 daría 46.298,86 EUR. La revaloración del tiempo y gamma justifican recalcular el cuantil. Se explicita que la delta residual de BBVA equivale a 17.132,68 acciones y la vega de la cartera es de 1.571,93 EUR por punto de volatilidad. Como sensibilidad, seis incrementos de mercado con la misma reducción del plazo dan DGV de 34.106,75 EUR. |
+| Caso 2c | Una segunda integración numérica verificó las 4.443 ventanas con una diferencia máxima inferior a 0,001 EUR. La ganadora supera a la segunda en solo 0,69 EUR y su VaR sin put queda a 255,10 EUR del máximo de la cartera de acciones. La imputación de 2022 deja el máximo intacto y cambia 252 ventanas en más de un céntimo, con un efecto local de hasta 6.016,51 EUR. Con 252 variaciones y 253 niveles, el máximo sería 81.194,63 EUR. Se conserva la convención del plan. |
+| Caso 2d y 2e | Se compara la pérdida adversa con ambos VaR recientes y el estresado. Con las mismas caídas bursátiles, la pérdida sube a 65.495,57 EUR con volatilidad constante y a 73.830,53 EUR si la volatilidad baja diez puntos. La nota de una página mantiene el dictamen frente al límite y concreta cuándo es más débil la cobertura. |
+| Excel | Se retiró de la copia del caso 1 el nombre oculto roto `SpreadsheetBuilder_2` y su vínculo externo huérfano. Ninguna fórmula lo usaba. El caso 2 abre en `PlantillaResultados`. Se reabrieron las copias y se comprobaron todas las hojas, datos, fórmulas y celdas de resultados frente a v1-01. |
+
+**Decisiones para iterar.** Priorizar la confirmación del horizonte y el tratamiento del corto de Danone. Revisar la interpretación de la casilla de primer orden al recibir la respuesta de Alexandra. Para una validación de uso habitual, contrastar los pronósticos con P&L realizados al mismo horizonte y seguir poblaciones de estrés cercanas. Los controles de convergencia de esta acometida miden consistencia numérica y precisión de simulación.
+
 Al cerrar cada acometida, añadir una entrada debajo y conservar las anteriores. Si cambia un supuesto o una fuente, indicar qué caso, celdas y conclusiones se ven afectados. Guardar evidencia suficiente para comparar con la ejecución previa. Los valores publicados en las plantillas, la memoria y la nota deben proceder de la misma ejecución elegida.
 
 ```markdown

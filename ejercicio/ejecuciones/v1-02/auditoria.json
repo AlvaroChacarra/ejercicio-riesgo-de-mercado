@@ -1,0 +1,55 @@
+{
+  "caso1": {
+    "escenarios_verificados": 488,
+    "percentiles_recalculados": {
+      "con_danone": {
+        "var_exc": 29909.72055764114,
+        "var_inc_sensibilidad": 29638.345462092828
+      },
+      "sin_danone": {
+        "var_exc": 25499.893286457725,
+        "var_inc_sensibilidad": 25057.740704613214
+      }
+    },
+    "var_si_nominal_1m": 29914.387277624333,
+    "sensibilidad_diez_intervalos": {
+      "n": 479,
+      "var": 86807.65808777208
+    }
+  },
+  "caso2": {
+    "var_dgv_condicionando_en_y": 42125.418440854104,
+    "monte_carlo": {
+      "base": {
+        "var": 42004.03868805663,
+        "intervalo_mc_95": [
+          41831.141119996435,
+          42173.61169808591
+        ],
+        "var_2_millones": 41972.518296307375
+      },
+      "rho_090": {
+        "var": 53189.12907111952,
+        "intervalo_mc_95": [
+          52975.09321355529,
+          53447.21029195457
+        ],
+        "var_2_millones": 53136.57802399983
+      }
+    },
+    "pnl_adverso_independiente": -54914.24152217654,
+    "sensibilidad_dgv_seis_incrementos": 34106.75002688462,
+    "sensibilidad_raiz_del_tiempo": {
+      "dgv_un_dia": 14640.983888218047,
+      "un_dia_por_raiz_de_diez": 46298.856272597106
+    },
+    "pnl_adverso_alternativas_volatilidad": {
+      "0": -65495.57416761189,
+      "-0.1": -73830.52658916137
+    },
+    "delta_neto_acciones_bbva": 17132.68034707353,
+    "vega_eur_por_punto": 1571.9333936389976,
+    "ventanas_con_cambio_vol_mayor_1cent": 252,
+    "max_cambio_imputacion_eur": 6016.513662151105
+  }
+}
