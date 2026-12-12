@@ -1,0 +1,46 @@
+[
+  {
+    "archivo": "Caso 1 - VaR histórico.xlsx",
+    "hoja": "Resultados",
+    "celdas": {
+      "B1": 8,
+      "B2": 29909.72055764114,
+      "B3": 17506.618622322727,
+      "B4": 32051.110028347033,
+      "B5": 1.071595101217314,
+      "B6": 38219.41275794337,
+      "B7": "Apple",
+      "B8": "Bono",
+      "C7": 12833.955376794358,
+      "C8": 637.7840941684874
+    },
+    "miembros_modificados": [
+      "xl/workbook.xml",
+      "xl/worksheets/sheet3.xml",
+      "xl/styles.xml"
+    ],
+    "datos_y_formulas_de_origen_preservados": true
+  },
+  {
+    "archivo": "Caso 2 - Riesgo de mercado.xlsx",
+    "hoja": "PlantillaResultados",
+    "celdas": {
+      "C5": 42125.418438748595,
+      "D5": 0.052027936772543984,
+      "C6": 42004.03868805679,
+      "D6": 0.0518780240066057,
+      "C8": 7435.573631083018,
+      "D8": 0.009183470908617396,
+      "C11": 81239.48817311671,
+      "D11": 0.100336640222352,
+      "C12": 43879,
+      "D12": 44237
+    },
+    "miembros_modificados": [
+      "xl/workbook.xml",
+      "xl/worksheets/sheet2.xml",
+      "xl/styles.xml"
+    ],
+    "datos_y_formulas_de_origen_preservados": true
+  }
+]
