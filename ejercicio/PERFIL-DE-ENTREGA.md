@@ -12,4 +12,4 @@
 | Comité | Una página autónoma con decisión, consumo del límite, riesgo residual y seguimiento. |
 | Cierre | Recalcular desde las fuentes, comparar los libros guardados, inspeccionar PDF y áreas de impresión, reproducir el ZIP desde una carpeta limpia y dejar constancia en la bitácora. |
 
-[Entrega vigente](<entrega/edicion-v1-05/Mapa de corrección.md>) · [Comprobaciones](BITACORA.md#bitácora-de-formato)
+[Entrega vigente](<entrega/edicion-v1-06/Mapa de corrección.md>) · [Comprobaciones](BITACORA.md#bitácora-de-formato)

@@ -90,9 +90,9 @@ if(!only||only==='1'){
  put(p,'B22','Precio por euro nominal');put(p,'F22','=SUM(F17:F21)');
  num(p,'C17:C21','0.00000%');linked(p,'C17:C21');num(p,'D17:F22',dec);num(p,'G17:G21');total(p,'B22:G22');
  band(p,24,'G','03    Fuentes y convenciones');
- note(p,25,'Cartera!A2:A5 contiene los importes y el cupón. El corto de Danone tiene signo negativo.');
+ note(p,25,'Cartera!A2:A5 define las cuatro posiciones. El corto de Danone entra en la cartera con signo negativo.');
  note(p,26,'Series!B2:I2 fija la curva y los precios de hoy. Para convertir USD a EUR dividimos por EURUSD.');
- note(p,27,'El millón de euros del bono es su valor actual. El nominal F7 queda fijo al aplicar los shocks.');
+ note(p,27,'Partimos de un valor de mercado de 1.000.000 € para el bono. Su nominal F7 se mantiene fijo.');
  note(p,28,'Enunciado, caso 1, p. 1. Cada par de filas consecutivas de Series representa una sesión.');
  put(p,'B30','=IF(COUNT(C7:C10,E13,G13)=6,"Entradas completas","Falta un importe, el cupón o la confianza")');warn(p,'B30','=COUNT(C7:C10,E13,G13)<>6');
  note(e,5,'Series!A5:I493. Se suman diferencias de tipos en decimal y se aplican cocientes de precios al nivel inicial.');
@@ -160,12 +160,12 @@ if(!only||only==='1'){
  num(r,'B2:B4');num(r,'B6');num(r,'C7:C8');rg(r,'B7:B8').format.horizontalAlignment='center';font(r,'B1:B8',{bold:true,color:ink});font(r,'C7:C8',{bold:true,color:ink});
  put(r,'A10','Simulación histórica a una sesión, en euros.');put(r,'C10','Confianza');put(r,'D10','=Posiciones!G13');num(r,'D10',pct2);font(r,'A10',{italic:true,color:grey});
  band(r,12,'D','1    Del mercado a la pérdida de cartera','A');
- note(r,13,'Posiciones fija el nominal del bono y los títulos. Escenarios revalora las cuatro posiciones en euros.','A');
+ note(r,13,'La cartera incluye el corto de Danone. Posiciones deduce el nominal del bono de su valor de mercado.','A');
  note(r,14,'Cuantiles ordena los 488 resultados. Los dos escenarios de corte determinan el VaR y sus aportes.','A');
  band(r,16,'D','2    ¿Por qué el aporte de Danone difiere del efecto de retirarla?','A');
  row(r,'A17',['VaR sin Danone','=Cuantiles!D8','Cambio de VaR','=Cuantiles!C32']);num(r,'B17');num(r,'D17');total(r,'A17:D17');
  row(r,'A18',['Aporte de Danone','=Cuantiles!F22','Reordenación','=B18-D17']);num(r,'B18');num(r,'D18');rg(r,'C18').format.horizontalAlignment='center';
- note(r,19,'Al retirar el corto de Cartera!A5 cambian los escenarios de corte. La reordenación reduce el efecto del aporte.','A');
+ note(r,19,'Solo retiramos el corto para medir su efecto. Al hacerlo cambian los dos escenarios que fijan el VaR.','A');
  row(r,'A21',['Suma de aportes − VaR (€)','=Cuantiles!F24']);num(r,'B21');warn(r,'B21','=ABS(B21)>0.005');
  put(r,'C21','Control');put(r,'D21','=IF(ABS(B21)<0.005,"Cuadra","Revisar")');rg(r,'C21:D21').format.horizontalAlignment='center';
  fill(r,'A21:D21',tint);font(r,'D21',{bold:true,color:sea});warn(r,'D21','=D21="Revisar"');
@@ -209,14 +209,14 @@ if(!only||only==='2'){
  const vals=[['Delta','=NORMSDIST(D20)-1','acciones / put'],['Gamma','=EXP(-(D20^2)/2)/SQRT(2*PI())/(D7*E12*SQRT(C13))','por euro'],['Vega','=D7*EXP(-(D20^2)/2)/SQRT(2*PI())*SQRT(C13)','por 1,00 de vol.'],['Delta neta de BBVA','=C7+C9*C25','acciones'],['Vega por punto porcentual','=C9*C27/100','€ por punto'],['Tiempo, c','=C9*(G21-G20)','€'],['Exposición BBVA, a','=C28*D7','€ por retorno'],['Exposición Telefónica, b','=E8','€ por retorno'],['Exposición a vol., v','=C9*C27','€ por 1,00'],['Convexidad BBVA, g','=C9*C26*D7^2/2','€ por retorno²']];
  vals.forEach((v,i)=>row(m,'B'+(25+i),v));num(m,'C25:C27',dec);num(m,'C28:C34');
  note(m,36,'P&G aproximado = c + a × rBBVA + b × rTEF + v × Δσ + g × rBBVA². Los tres shocks se expresan en decimal.');
- note(m,37,'Enunciado, pp. 1 y 2. Para la put se descuentan días naturales. La covarianza se escala por sesiones.');
+ note(m,37,'E13 resta días naturales al plazo de la put. E14 fija las sesiones para escalar la covarianza.');
  // La ventana de la fila 9 arranca en el dato más antiguo. La fila 4451 termina en la fecha de valoración.
  const windows=await readRows('ventanas_estres.csv');
  if(windows.length!==4443)throw Error('Universo incompleto');
  note(v,5,'B y C enlazan con las fechas del histórico. D a F proceden de ventanas_estres.csv, calculado por resolver.py.');
- note(v,6,'Cada fila contiene 251 cambios internos. F sustituye solo la volatilidad del 09/09/2022 por la media de sus vecinos.');
+ note(v,6,'D conserva la serie original. Solo como control, F usa la media de los días vecinos el 09/09/2022.');
  band(v,7,'G','2c    VaR al 99 % en euros a diez sesiones. La cartera se mantiene fija.');
- heads(v,8,['Desde','Hasta','DGV con put','Solo acciones','Vol. imputada','Fila de inicio']);
+ heads(v,8,['Desde','Hasta','DGV con put','Solo acciones','Control de vol.','Fila de inicio']);
  lines(v,'B','C',9,4451,n=>['=Datos_ejercicio!B'+(4706-n),'=Datos_ejercicio!B'+(4455-n)]);
  rg(v,'D9:F4451').values=windows.map(d=>[+d[2],+d[4],+d[6]]);
  lines(v,'G','G',9,4451,n=>['=ROW(Datos_ejercicio!B'+(4706-n)+')']);
@@ -226,21 +226,21 @@ if(!only||only==='2'){
  heads(t,6,['Criterio','Índice','Inicio','Fin','VaR (€)','Fila inicial']);
  for(const [j,l] of [[7,'D'],[8,'D'],[9,'E'],[10,'F']]){
   const ar='Ventanas!'+l+'$9:'+l+'$4451';
-  row(t,'B'+j,[['Con put','Segunda con put','Solo acciones','Con put y vol. imputada'][j-7],'=MATCH(F'+j+','+ar+',0)','=INDEX(Ventanas!B$9:B$4451,C'+j+')','=INDEX(Ventanas!C$9:C$4451,C'+j+')',j===8?'=LARGE('+ar+',2)':'=MAX('+ar+')','=INDEX(Ventanas!G$9:G$4451,C'+j+')']);
+  row(t,'B'+j,[['Con put','Segunda con put','Solo acciones','Control con vol. imputada'][j-7],'=MATCH(F'+j+','+ar+',0)','=INDEX(Ventanas!B$9:B$4451,C'+j+')','=INDEX(Ventanas!C$9:C$4451,C'+j+')',j===8?'=LARGE('+ar+',2)':'=MAX('+ar+')','=INDEX(Ventanas!G$9:G$4451,C'+j+')']);
  }
  num(t,'D7:E10',dte);num(t,'F7:F10');total(t,'B7:G7');
  row(t,'B12',['Diferencia entre las dos (€)','=F7-F8']);
  row(t,'B13',['Solo acciones en la primera','=INDEX(Ventanas!E9:E4451,C7)']);
  row(t,'B14',['Puesto sin put','=RANK(C13,Ventanas!E9:E4451,0)']);
  row(t,'B15',['N.º de ventanas','=COUNT(Ventanas!D9:D4451)']);
- row(t,'B16',['Vol. observada (09/09/22)','=Datos_ejercicio!E942']);
- row(t,'B17',['Vol. media de los vecinos','=AVERAGE(Datos_ejercicio!E941,Datos_ejercicio!E943)']);
+ row(t,'B16',['Vol. original (09/09/22)','=Datos_ejercicio!E942']);
+ row(t,'B17',['Control · media vecina','=AVERAGE(Datos_ejercicio!E941,Datos_ejercicio!E943)']);
  num(t,'C12:C13');num(t,'C14:C15',int);num(t,'C16:C17','0.0000%');
  band(t,19,'G','Contraste de la ventana seleccionada con sus 251 cambios');
  row(t,'B20',['VaR recalculado en Excel','=DGV!D16','% del valor inicial','=IFERROR(C20/Modelo!E10,"n.a.")']);
  row(t,'B21',['Excel menos barrido (€)','=C20-F7']);row(t,'B22',['Exceso sobre el reciente','=C20-DGV!C16','Variación','=IFERROR(C22/DGV!C16,"n.a.")']);
  num(t,'C20:C22');num(t,'E20:E22',pct2);total(t,'B20:E20');warn(t,'C21','=ABS(C21)>0.005');
- note(t,24,'G7 identifica el nivel más antiguo en Datos_ejercicio. Cambios toma esa fila y las 251 anteriores.');
+ note(t,24,'F7 conserva todos los datos originales, incluido el 10,464 % del 09/09/2022. F10 es solo un control.');
  note(t,25,'La búsqueda completa se ejecuta en Python. En Excel se elige el máximo y se vuelve a resolver su cuantil.');
  note(t,26,'Si cambia la cartera o el histórico, hay que repetir el barrido. Ejecucion contrasta los datos de partida.');
  note(c,5,'La fuente tiene primero el nivel más reciente. Dividimos el cierre posterior por el anterior y restamos uno.');
@@ -271,7 +271,9 @@ if(!only||only==='2'){
   num(k,'D'+(p+2)+':E'+(p+4),pct);num(k,'F'+(p+2)+':H'+(p+4),dec);num(k,'C'+(p+7)+':H'+(p+9),covfmt);fill(k,'F'+(p+7)+':H'+(p+9),pale);
   const x=p+2;row(k,'B'+(p+10),['Determinante de ρ','=1+2*G'+x+'*H'+x+'*H'+(x+1)+'-G'+x+'^2-H'+x+'^2-H'+(x+1)+'^2']);num(k,'C'+(p+10),dec);warn(k,'C'+(p+10),'=C'+(p+10)+'<=0');
  }
- note(k,40,'C:E contienen la covarianza muestral escalada. Las tres últimas columnas forman L, con L por su transpuesta igual a esa matriz.');
+ note(k,16,'Con cambios diarios independientes y covarianza estable, las covarianzas de las sesiones se suman.');
+ note(k,28,'En diez sesiones, la desviación típica se multiplica por √10 y las correlaciones se mantienen.');
+ note(k,40,'C:E contienen la covarianza del horizonte. F:H contienen su factor de Cholesky L. El VaR se calcula a ese plazo.');
  // El P&G condicionado al shock estandarizado de BBVA es normal. Newton resuelve F(q) = p.
  band(g,5,'H','2a y 2c    Distribución condicional y aproximación lineal');
  heads(g,6,['En euros salvo z','Reciente','Estrés','Cálculo']);
@@ -404,9 +406,9 @@ if(!only||only==='2'){
  row(r,'B21',['VaR de primer orden (€)','=DGV!C13','Sin gamma']);num(r,'C21');
  row(r,'B22',['Rangos del percentil de Monte Carlo','=Sorteos!D10','=Sorteos!D11']);num(r,'C22:D22',int);
  row(r,'B23',['Consumo del límite','=Adverso!E24','=Adverso!D24']);num(r,'C23',pct2);num(r,'D23','#,##0.00" €"');
- note(r,24,'C8 es la diferencia entre C21 y C5. Las filas 5 a 16 expresan los porcentajes sobre C20.');
+ note(r,24,'Impacto en C8 = primer orden (C21) − DGV (C5). D8 lo divide por el valor inicial (C20).');
  row(r,'B25',['Rangos y ventanas de la ejecución','=Ejecucion!C24']);warn(r,'C25','=C25<>"Vigentes"');total(r,'B25:C25');
- note(r,26,'Python selecciona los rangos y calcula el VaR por ventana. Ejecucion indica si hay que repetir ese cálculo.');
+ note(r,26,'El estrés usa la serie original. Estres!F10 solo mide la sensibilidad al dato del 09/09/2022.');
  for(const area of ['B5:B6','B8','B11:B12']){fill(r,area,'#DEEDF6');font(r,area,{color:navy,bold:true})}
  rg(r,'D15:D17').format.horizontalAlignment='center';rg(r,'D1').format.horizontalAlignment='center';
  put(r,'C1','=Modelo!G14');num(r,'C1','0%" de confianza"');font(r,'C1',{color:navy,bold:true});rg(r,'C1').format.horizontalAlignment='center';

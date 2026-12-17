@@ -17,7 +17,11 @@ El índice de la memoria enlaza cada apartado. El número de página devuelve al
 
 ## Criterios de lectura
 
-El VaR expresa una pérdida positiva. Los resultados de escenarios conservan su signo. En el caso 1, el millón del bono representa valor de mercado. Se incluye el corto de `Cartera!A5` y se conserva la variante de tres posiciones. En el caso 2 se usan diez sesiones para la covarianza y diez días naturales para el plazo de la put.
+El VaR expresa una pérdida positiva. Los resultados de escenarios conservan su signo.
+
+**Caso 1.** El VaR a una sesión incluye el corto de Danone de `Cartera!A5`. El millón del bono es su valor de mercado. La variante sin Danone mide el efecto de retirar esa posición.
+
+**Caso 2.** La covarianza se escala a diez sesiones y se restan diez días naturales al plazo de la put. El impacto se mide como primer orden menos DGV, en euros y sobre el valor inicial. El estrés de `Estres!F7` conserva el 10,464 % original de `Datos_ejercicio!E942`. Solo `Estres!F10` usa la media vecina como control.
 
 Python ordena los dos millones de simulaciones y puntúa las 4.443 ventanas. Excel recibe los vectores seleccionados y las tres series de VaR por ventana, revalora los sorteos de corte y recalcula la ventana ganadora. Los ficheros `contraste.json` y `auditoria.json` documentan el control por integración, el escenario sin put y las sensibilidades.
 

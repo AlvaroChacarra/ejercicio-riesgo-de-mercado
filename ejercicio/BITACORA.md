@@ -1,18 +1,18 @@
 # Bitácora del ejercicio
 
-**Plan v1 · Entrega vigente v1-05.** La quinta acometida conserva los criterios numéricos y concentra la entrega en una única edición. [Plan](README.md) · [Mapa de corrección](<entrega/edicion-v1-05/Mapa de corrección.md>) · [Soporte](calculo/README.md)
+**Plan v1 · Entrega vigente v1-06.** Las cinco aclaraciones confirman los criterios aplicados. Las veinte respuestas se mantienen. [Plan](README.md) · [Mapa de corrección](<entrega/edicion-v1-06/Mapa de corrección.md>) · [Soporte](calculo/README.md)
 
-## Consulta a Alexandra Cortés
+## Aclaraciones docentes
 
-**12/12/2026.** El usuario confirmó que envió el correo. La respuesta está pendiente. Las decisiones de la tabla son aplicables desde la primera ejecución. Cuando llegue la respuesta, anotar aquí la fecha, la aclaración y los cálculos que cambia.
+Consulta del 12/12/2026, resuelta el 14/12/2026. La segunda columna resume las respuestas del profesorado. La tercera distingue las decisiones de cálculo y los controles de la entrega.
 
-| Pregunta enviada | Decisión provisional y fundamento | Qué revisar si cambia |
+| Cuestión | Criterio confirmado | Aplicación en la entrega |
 | --- | --- | --- |
-| ¿Se incluye el corto de Danone? | **Sí, en el caso base.** El PDF remite a `Cartera`, `A5` muestra el corto de 1.000.000 EUR y `Series` contiene su histórico. Ejecutar también la variante con las tres posiciones del PDF mediante las mismas filas históricas. | Si Alexandra excluye Danone, promover esa variante a caso principal y actualizar número de factores, métricas agregadas y atribución. |
-| ¿El millón del bono es nominal o valor de mercado? ¿Cuál es el horizonte histórico? | **Valor de mercado inicial de 1.000.000 EUR y una sesión por escenario.** El PDF usa «valor», así que se deduce el nominal de la curva inicial con capitalización anual. El Excel indexa días y el ejemplo docente más próximo usa un día. | Si el millón es nominal, actualizar flujos y P&L del bono. Si cambia el horizonte, reconstruir los shocks históricos conjuntos. Recalcular el caso 1 desde el bloque afectado, incluidas sus dos variantes. |
-| ¿Diez sesiones para los factores y diez días naturales para la put? | **Diez sesiones de mercado para la covarianza y diez días naturales de reducción del plazo.** Se usa una covarianza diaria común multiplicada por diez bajo independencia temporal. El vencimiento inicial es `0,5` años y el residual `0,5 − 10/365`. | Si cambia el número de sesiones, recalcular 2a, 2b y 2c, así como sus comparaciones en 2d y 2e. El escenario de 2d conserva los diez días naturales prescritos para su revaloración. |
-| ¿Qué va en «Impacto aproximación primer orden»? | **La diferencia firmada `VaR de primer orden − VaR delta-gamma-vega`.** Se retira gamma y se mantienen delta, vega y el efecto temporal. `C8` lleva la diferencia en EUR y `D8` esa diferencia sobre el valor inicial total. Conservar ambos VaR en el soporte. | Si pide el VaR de primer orden o un porcentaje relativo al VaR de referencia, cambiar la salida con las cifras ya calculadas. |
-| ¿Se usa el `10,464 %` de volatilidad implícita de BBVA del 09/09/2022? | **Sí, el original es el caso base.** En `Datos_ejercicio!E941:E943` figuran `34,987 %`, `10,464 %` y `33,416 %` al ordenar del 08/09 al 12/09. Para medir la influencia del punto, ejecutar 2c otra vez en una copia de cálculo sustituyéndolo por la media de sus dos vecinos, `34,2015 %`. Esa imputación es un escenario de sensibilidad. | Si confirma el valor, mantener la ejecución principal. Si facilita un valor corregido, usarlo en una nueva ejecución de 2c y actualizar la comparación, la plantilla y la nota. La observación de 2022 queda fuera de las 504 fechas de calibración reciente. |
+| 1 · Danone | R. Knop confirma el corto. | Incluir −1.000.000 € de `Cartera!A5`. Retirarlo solo para medir su efecto en `Resultados!B17:D18`. |
+| 1 · Bono y plazo | R. Knop confirma 1.000.000 € de valor de mercado y VaR a un día. | Descontar los flujos para deducir el nominal de 992.736,07 € en `Posiciones!F7`. Aplicar 488 movimientos conjuntos de una sesión. |
+| 2 · Horizonte | A. Cortés confirma diez sesiones y admite calibrar con cambios diarios si se justifica el escalado. | Con independencia entre días y covarianza estable, sumar las covarianzas de las diez sesiones. La suma aproxima los rendimientos simples acumulados. Por el enunciado, restar diez días naturales al plazo de la put. Véanse `Modelo!E13:E14` y la página 2. |
+| 2a · Primer orden | A. Cortés pide la diferencia entre ambos VaR. | Elegimos primer orden menos DGV y dividimos por el valor inicial para el porcentaje. `PlantillaResultados!C8:D8` muestra +7.435,57 € y +0,92 %. El signo y el denominador son convenciones de presentación. |
+| 2c · Volatilidad BBVA | A. Cortés indica que se usen los datos tal como se suministraron. | Conservar el 10,464 % del 09/09/2022 en `Datos_ejercicio!E942`. Solo para el control en `Estres!F10`, sustituirlo por la media de los días contiguos (34,2015 %). La plantilla toma la ventana de la serie original, sin alterar ninguna observación. |
 
 ## Versiones del plan
 
@@ -115,7 +115,19 @@ El VaR DGV reciente (42.125,42 EUR), el impacto de primer orden, las fechas de e
 
 **Limpieza.** Se retiran de la rama activa las dos presentaciones de v1-03, la edición v1-04, los resultados duplicados y el generador de PDF antiguo. Los enlaces históricos llevan al commit de partida. La verificación y el empaquetado ya no requieren versiones anteriores. El procedimiento opcional para reconstruir el diseño de los Excel recupera las plantillas históricas desde Git. Se mantienen la bitácora completa, el catálogo y los criterios pendientes.
 
-[Entrega](entrega/edicion-v1-05/) · [Resultados](ejecuciones/v1-05/recalculo.json) · [Contraste](ejecuciones/v1-05/contraste.json) · [Conciliación](ejecuciones/v1-05/conciliacion.json)
+[Entrega](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/tree/711c5203f0c1bf5f5f8d83d693e9e024c3a6c4a0/ejercicio/entrega/edicion-v1-05/) · [Resultados](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/blob/711c5203f0c1bf5f5f8d83d693e9e024c3a6c4a0/ejercicio/ejecuciones/v1-05/recalculo.json) · [Contraste](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/blob/711c5203f0c1bf5f5f8d83d693e9e024c3a6c4a0/ejercicio/ejecuciones/v1-05/contraste.json) · [Conciliación](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/blob/711c5203f0c1bf5f5f8d83d693e9e024c3a6c4a0/ejercicio/ejecuciones/v1-05/conciliacion.json)
+
+### 17/12/2026 · Sexta acometida v1-06
+
+**Punto de partida.** Plan v1, entrega v1-05, commit `711c520`. Incorporamos las respuestas del 14/12. Se mantienen los modelos, la atribución por escenarios del cuantil y las fuentes de las dos plantillas. El correo se resume por criterio sin adjuntos ni enlaces personales.
+
+**Ejecución.** Se repitieron los 488 escenarios históricos, la calibración con 503 cambios diarios, los dos millones de simulaciones con semilla 42 y las 4.443 ventanas. Los cuatro CSV y los resultados de ambos casos coinciden con la reproducción de v1-05. Las huellas de los libros cambian por la edición de las notas y el formato.
+
+**Resultados.** VaR histórico de 29.909,72 € con Danone. A diez sesiones, VaR de 49.560,99 € en primer orden, 42.125,42 € con gamma y 41.972,52 € por revaloración completa. El máximo de estrés sigue en 81.239,49 € entre el 18/02/2020 y el 10/02/2021.
+
+**Verificación.** Las tres hojas de datos y las veinte respuestas coinciden con v1-05. Pasan los 75 controles adicionales. Se vaciaron las cachés de copias temporales y se recalcularon las 33.266 fórmulas en LibreOffice sin discrepancias con los resultados guardados. Se mantiene una única edición activa. La anterior queda en el historial.
+
+[Entrega](entrega/edicion-v1-06/) · [Resultados](ejecuciones/v1-06/recalculo.json) · [Contraste](ejecuciones/v1-06/contraste.json) · [Conciliación](ejecuciones/v1-06/conciliacion.json)
 
 Al cerrar cada acometida, añadir una entrada debajo y conservar las anteriores. Si cambia un supuesto o una fuente, indicar qué caso, celdas y conclusiones se ven afectados. Guardar evidencia suficiente para comparar con la ejecución previa. Los valores publicados en las plantillas, la memoria y la nota deben proceder de la misma ejecución elegida.
 
@@ -178,3 +190,7 @@ El VaR histórico de **29.909,72 EUR**, el Monte Carlo reciente de **41.972,52 E
 | Caso 1 | El resumen muestra en B18 y D18 la aportación y el efecto de reordenar escenarios. D21 comprueba que las aportaciones suman el VaR. Se mantienen las marcas y celdas de la plantilla. |
 | Caso 2 | El resumen muestra el valor de partida, el VaR de primer orden, los dos rangos del percentil y el consumo del límite. El plazo y la confianza enlazan con Modelo. Se verificaron ambas áreas de impresión. |
 | Soporte | El mapa enlaza preguntas y comprobaciones. Se simplificaron las instrucciones y el perfil. El paquete contiene una sola edición y los ficheros de cálculo necesarios para corregirla. |
+
+### 17/12/2026 · Criterios confirmados en v1-06
+
+La memoria conserva cinco páginas y la nota al comité ocupa la última. Las páginas 1, 2 y 4 distinguen la cartera de referencia, el escalado de los factores y el control del dato de 2022. Los Excel explican el signo del impacto, la base del porcentaje y las sensibilidades. Se revisaron las páginas renderizadas y las hojas de resultados. El acabado de Excel admite ahora tanto las hojas con configuración previa de impresión como las que carecen de márgenes definidos.
