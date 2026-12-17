@@ -1,6 +1,6 @@
 # Bitácora del ejercicio
 
-**Plan v1 · Entrega vigente v1-06.** Las cinco aclaraciones confirman los criterios aplicados. Las veinte respuestas se mantienen. [Plan](README.md) · [Mapa de corrección](<entrega/edicion-v1-06/Mapa de corrección.md>) · [Soporte](calculo/README.md)
+**Plan v1 · Entrega vigente v1-07.** Las cinco aclaraciones confirman los criterios aplicados. Las veinte respuestas se mantienen. [Plan](README.md) · [Mapa de corrección](<entrega/edicion-v1-07/Mapa de corrección.md>) · [Soporte](calculo/README.md)
 
 ## Aclaraciones docentes
 
@@ -127,7 +127,19 @@ El VaR DGV reciente (42.125,42 EUR), el impacto de primer orden, las fechas de e
 
 **Verificación.** Las tres hojas de datos y las veinte respuestas coinciden con v1-05. Pasan los 75 controles adicionales. Se vaciaron las cachés de copias temporales y se recalcularon las 33.266 fórmulas en LibreOffice sin discrepancias con los resultados guardados. Se mantiene una única edición activa. La anterior queda en el historial.
 
-[Entrega](entrega/edicion-v1-06/) · [Resultados](ejecuciones/v1-06/recalculo.json) · [Contraste](ejecuciones/v1-06/contraste.json) · [Conciliación](ejecuciones/v1-06/conciliacion.json)
+[Entrega](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/tree/80c12001cae733d15e206af6503a4b6e4e509e35/ejercicio/entrega/edicion-v1-06/) · [Resultados](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/blob/80c12001cae733d15e206af6503a4b6e4e509e35/ejercicio/ejecuciones/v1-06/recalculo.json) · [Contraste](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/blob/80c12001cae733d15e206af6503a4b6e4e509e35/ejercicio/ejecuciones/v1-06/contraste.json) · [Conciliación](https://github.com/AlvaroChacarra/ejercicio-riesgo-de-mercado/blob/80c12001cae733d15e206af6503a4b6e4e509e35/ejercicio/ejecuciones/v1-06/conciliacion.json)
+
+### 17/12/2026 · Séptima acometida v1-07
+
+**Punto de partida.** Plan v1, entrega v1-06, commit `80c1200`. Se mantienen la cartera, los datos, los horizontes, el modelo y las veinte respuestas. Añadimos pruebas para explicar la atribución, la aplicación de shocks de tipos y la diferencia entre métodos.
+
+**Caso 1.** En los 488 escenarios, Danone aporta 14.431,40 € a los 29.909,72 € de VaR. Al cerrar el corto cambia la ordenación y el VaR baja 4.409,83 €. El bono aporta 637,78 € y su retirada elevaría el VaR en 181,22 €. En `Sensibilidad` se repite el cálculo para las cuatro posiciones. A un año, el mayor repunte con cambios absolutos es 27,41 pb. El máximo con cocientes es 169,25 pb y procede de otra fecha, cuando el tipo histórico pasa del 0,05575 % al 0,12634 %.
+
+**Caso 2.** Con 503 cambios diarios y la misma expansión DGV, Cornish-Fisher por asimetría da 41.978,78 € frente a 42.125,42 € por integración. Se mantiene la integración para las 4.443 ventanas y el máximo de 81.239,49 €. La revaloración completa por integración da 41.979,82 €. De los 152,90 € que separan DGV y Monte Carlo, 145,60 € corresponden a la aproximación de la opción y 7,30 € al muestreo con dos millones de sorteos y semilla 42.
+
+**Comprobaciones.** Coinciden con v1-06 las tres hojas de datos y los veinte campos. Pasan 42 controles adicionales en el primer libro y 69 en el segundo. En copias sin caché, LibreOffice recalculó 12.382 y 24.356 fórmulas sin discrepancias. Sin Danone, el VaR baja a 25.499,89 € y su incremental se anula. Sin puts, primer orden, DGV y Cornish-Fisher coinciden al céntimo en 84.554,27 € y se activa el aviso de recalcular la simulación. Se reprodujo el ZIP en una carpeta vacía. Coinciden byte a byte la memoria, los cuatro CSV y los cuatro JSON del paquete.
+
+[Entrega](entrega/edicion-v1-07/) · [Resultados](ejecuciones/v1-07/recalculo.json) · [Contraste](ejecuciones/v1-07/contraste.json) · [Conciliación](ejecuciones/v1-07/conciliacion.json)
 
 Al cerrar cada acometida, añadir una entrada debajo y conservar las anteriores. Si cambia un supuesto o una fuente, indicar qué caso, celdas y conclusiones se ven afectados. Guardar evidencia suficiente para comparar con la ejecución previa. Los valores publicados en las plantillas, la memoria y la nota deben proceder de la misma ejecución elegida.
 
@@ -194,3 +206,9 @@ El VaR histórico de **29.909,72 EUR**, el Monte Carlo reciente de **41.972,52 E
 ### 17/12/2026 · Criterios confirmados en v1-06
 
 La memoria conserva cinco páginas y la nota al comité ocupa la última. Las páginas 1, 2 y 4 distinguen la cartera de referencia, el escalado de los factores y el control del dato de 2022. Los Excel explican el signo del impacto, la base del porcentaje y las sensibilidades. Se revisaron las páginas renderizadas y las hojas de resultados. El acabado de Excel admite ahora tanto las hojas con configuración previa de impresión como las que carecen de márgenes definidos.
+
+### 17/12/2026 · Memoria ejecutiva y lectura de los contrastes en v1-07
+
+Las cinco páginas A4 abren con la conclusión y remiten al cálculo en el pie. La nota al comité incluye la decisión, el margen frente al límite, el riesgo residual y qué revisar antes de ampliar posiciones. El índice y los cinco marcadores permiten ir directamente a cada apartado. Las tablas usan líneas finas, las fórmulas se trazan como vectores y la tipografía STIX se distribuye con Matplotlib. Se comprobaron los enlaces y se revisaron las cinco páginas renderizadas.
+
+El primer resumen enlaza `Sensibilidad` desde `Resultados!A19`. El segundo enlaza el contraste de cuantiles desde `PlantillaResultados!B27`. Se revisó la impresión de ambos resúmenes y los nuevos bloques. El mapa explica por qué las páginas 4 y 5 usan la misma ventana con dos métodos diferentes.

@@ -68,7 +68,8 @@ async function finish(w,r,i,ranges){
  }
 }
 if(!only||only==='1'){
- const [w,r,p,e,q]=await work(1,['Posiciones','Escenarios','Cuantiles']);
+ const [w,r,p,e,q,z]=await work(1,['Posiciones','Escenarios','Cuantiles','Sensibilidad']);
+ init(z,'Aportación al VaR y efecto de retirar cada posición',[25,17,17,17,17,17,17],510,22,2);
  init(p,'Valor inicial y flujos del bono',[30,18,18,18,18,20],30);
  init(e,'Escenarios conjuntos y P&G en euros',[11,11,13,13,13,13,13,14,14,14,16,16,16,16,17,17,17],496,8,3);
  init(q,'Del P&G a las diez respuestas',[27,18,18,18,18,18],39);
@@ -153,6 +154,36 @@ if(!only||only==='1'){
   row(q,'B'+n,[i?'Superior':'Inferior','=INDEX(Escenarios!B$9:B$496,MATCH(E'+n+',Escenarios!P$9:P$496,0))','=C'+n+'+1','=C'+(13+i),'=G'+(12+i),'=G'+(10+i)]);
  }
  num(q,'E36:E37');num(q,'F36:F37',pct2);note(q,39,'Las filas corresponden a Series. En caso de empate, se muestra la primera coincidencia.');
+ // Cada cartera reducida tiene dos escenarios de corte propios.
+ band(z,5,'H','01    Efecto de retirar una posición sin reinvertir el importe. Cifras en euros.');
+ heads(z,6,['Posición','VaR propio','Aporte','VaR sin activo','Incremental','Pérdida inf.','Pérdida sup.']);
+ for (let i=0;i<4;i++){
+  const n=7+i,j=19+i,k=letter(2+i),ar=k+'$23:'+k+'$510';
+  row(z,'B'+n,['=Cuantiles!B'+j,'=Cuantiles!C'+j,'=Cuantiles!F'+j,
+    '=G'+n+'*Cuantiles!$G$12+H'+n+'*Cuantiles!$G$13','=Cuantiles!$C$8-E'+n,
+    '=-SMALL('+ar+',Cuantiles!$G$10)','=-SMALL('+ar+',Cuantiles!$G$11)']);
+ }
+ num(z,'C7:H10');linked(z,'B7:D10');fill(z,'F7:F10',pale);font(z,'F7:F10',{bold:true});
+ note(z,11,'D usa los dos días de corte de la cartera completa. E vuelve a ordenar el P&G al retirar cada posición.');
+ note(z,12,'F = VaR total menos E. Si F es negativo, retirar ese activo eleva el VaR. Solo los aportes de D suman el VaR.');
+ band(z,14,'H','02    Tipo a un año. Mayor subida simulada al aplicar cada regla a los mismos 488 movimientos.');
+ heads(z,15,['Regla','Máximo (pb)','Fila inicial','Fila final','Desde','Hasta','Tipo simulado']);
+ for(const [j,l] of [[16,'G'],[17,'H']]){
+  const ar=l+'23:'+l+'510';
+  row(z,'B'+j,[j===16?'Absoluta · base':'Relativa · control','=MAX('+ar+')','=INDEX(B23:B510,MATCH(C'+j+','+ar+',0))','=D'+j+'+1',
+   '=INDEX(Series!B$5:B$493,D'+j+'-4)/100','=INDEX(Series!B$5:B$493,E'+j+'-4)/100','=Series!B$2+C'+j+'/10000']);
+ }
+ num(z,'C16:C17');num(z,'D16:E17',int);num(z,'F16:H17','0.00000%');total(z,'B16:H16');
+ note(z,18,'Las filas remiten a Series. Cada máximo puede corresponder a una fecha distinta. Un punto básico equivale a 0,01 %.');
+ note(z,19,'Un tipo de partida cercano a cero amplifica el cociente. El VaR histórico aplica la variación absoluta a cada nodo.');
+ band(z,21,'H','03    P&G de las carteras reducidas (€) y cambio del tipo a un año (pb)');
+ heads(z,22,['Fila inicial de Series','Sin bono','Sin USD','Sin Apple','Sin Danone','Absoluto','Relativo']);
+ lines(z,'B','H',23,510,n=>{
+  const j=n-14,u=n-18;
+  return ['=Escenarios!B'+j,...[...'LMN'].map(x=>'=Escenarios!P'+j+'-Escenarios!'+x+j),'=Escenarios!Q'+j,
+    '=(Escenarios!D'+j+'-Series!$B$2)*10000','=Series!$B$2*(Series!B'+(u+1)+'/Series!B'+u+'-1)*10000'];
+ });
+ num(z,'B23:B510',int);num(z,'C23:H510');linked(z,'B23:H510');
  result(r,23,[36,24,20,30]);
  ['C7','C8','E8','C9','C10','C11','C29','C30'].forEach((a,i)=>put(r,'B'+(i+1),'=Cuantiles!'+a));
  ['D29','D30'].forEach((a,i)=>put(r,'C'+(i+7),'=Cuantiles!'+a));
@@ -165,12 +196,12 @@ if(!only||only==='1'){
  band(r,16,'D','2    ¿Por qué el aporte de Danone difiere del efecto de retirarla?','A');
  row(r,'A17',['VaR sin Danone','=Cuantiles!D8','Cambio de VaR','=Cuantiles!C32']);num(r,'B17');num(r,'D17');total(r,'A17:D17');
  row(r,'A18',['Aporte de Danone','=Cuantiles!F22','Reordenación','=B18-D17']);num(r,'B18');num(r,'D18');rg(r,'C18').format.horizontalAlignment='center';
- note(r,19,'Solo retiramos el corto para medir su efecto. Al hacerlo cambian los dos escenarios que fijan el VaR.','A');
+ note(r,19,'Sensibilidad compara los cuatro incrementales y las dos reglas para mover el tipo a un año.','A');
  row(r,'A21',['Suma de aportes − VaR (€)','=Cuantiles!F24']);num(r,'B21');warn(r,'B21','=ABS(B21)>0.005');
  put(r,'C21','Control');put(r,'D21','=IF(ABS(B21)<0.005,"Cuadra","Revisar")');rg(r,'C21:D21').format.horizontalAlignment='center';
  fill(r,'A21:D21',tint);font(r,'D21',{bold:true,color:sea});warn(r,'D21','=D21="Revisar"');
  rg(r,'C17').format.horizontalAlignment='center';rg(r,'D7:D8').format.horizontalAlignment='center';
- await finish(w,r,1,{Resultados:'A1:D21',Posiciones:'A1:G30',Escenarios:'A1:R14',Cuantiles:'A1:G39'});
+ await finish(w,r,1,{Resultados:'A1:D21',Posiciones:'A1:G30',Escenarios:'A1:R14',Cuantiles:'A1:G39',Sensibilidad:'A1:H29'});
 }
 
 if(!only||only==='2'){
@@ -178,7 +209,7 @@ if(!only||only==='2'){
  const orig=w.worksheets.getItem('Datos_ejercicio');
  init(m,'Cartera, valoración de la put y sensibilidades',[31,19,19,22,18,18],38);
  init(c,'Variaciones de mercado en orden cronológico',[17,17,17,17,17,17,17,17,17,17],511,8,2);
- init(k,'Covarianzas del horizonte y factorización de Cholesky',[29,18,18,18,18,18,18],40);
+ init(k,'Covarianzas del horizonte y factorización de Cholesky',[29,18,18,18,18,18,18],54);
  init(g,'Cuantil del P&G delta-gamma-vega',[25,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17],169,0);
  init(mc,'VaR por revaloración completa de la put',[25,17,16,16,17,17,17],33);
  init(s,'Revaloración de los sorteos que fijan el cuantil',[15,14,12,14,14,14,14,14,14,14,14,14,14,14,14,14,16,16,16,16],28,8,5);
@@ -274,6 +305,32 @@ if(!only||only==='2'){
  note(k,16,'Con cambios diarios independientes y covarianza estable, las covarianzas de las sesiones se suman.');
  note(k,28,'En diez sesiones, la desviación típica se multiplica por √10 y las correlaciones se mantienen.');
  note(k,40,'C:E contienen la covarianza del horizonte. F:H contienen su factor de Cholesky L. El VaR se calcula a ese plazo.');
+ // Contraste por momentos del polinomio DGV. En DGV, h² es la varianza lineal,
+ // α es su proyección sobre la normal BBVA y β multiplica el cuadrado de esa normal.
+ band(k,42,'H','2a y 2c    ¿Cuánto cambia el VaR al aproximar el cuantil por Cornish-Fisher?');
+ heads(k,43,['P&G a diez sesiones','Reciente','Estrés','Cálculo']);
+ const cfLabels=[
+  ['Media (€)','Tiempo más el efecto medio de la convexidad.'],
+  ['Desviación típica (€)','Incluye la varianza del término cuadrático.'],
+  ['Asimetría','Tercer momento central dividido por el cubo de la desviación.'],
+  ['Cuantil corregido','Al cuantil normal se suma la corrección por asimetría.'],
+  ['VaR Cornish-Fisher (€)','Pérdida al cuantil aproximado.'],
+  ['VaR DGV integrado (€)','Cuantil de la misma cartera por integración condicional.'],
+  ['Diferencia (€)','Cornish-Fisher menos el VaR integrado.'],
+  ['Coste de omitir γ (€)','Primer orden menos Cornish-Fisher, solo como contraste.']
+ ];
+ cfLabels.forEach(([l,h],i)=>{put(k,'B'+(i+44),l);put(k,'E'+(i+44),h)});
+ for(const x of ['C','D']){
+  const d='DGV!'+x;
+  const eq=['='+d+'11+'+d+'9','=SQRT('+d+'7^2+2*'+d+'9^2)',
+   '=(6*'+d+'8^2*'+d+'9+8*'+d+'9^3)/'+x+'45^3',
+   '='+d+'12+('+d+'12^2-1)*'+x+'46/6','=-'+x+'44-'+x+'45*'+x+'47',
+   '='+d+'16','='+x+'48-'+x+'49','='+d+'13-'+x+'48'];
+  eq.forEach((v,i)=>put(k,x+(44+i),v));
+ }
+ num(k,'C44:D51');num(k,'C46:D47',dec);total(k,'B49:D49');
+ note(k,53,'Ambos métodos usan las mismas griegas, el mismo plazo y la misma matriz. Solo cambia el cálculo del cuantil.');
+ note(k,54,'La plantilla usa la fila 49. En estrés se comparan los métodos sobre la ventana seleccionada por integración.');
  // El P&G condicionado al shock estandarizado de BBVA es normal. Newton resuelve F(q) = p.
  band(g,5,'H','2a y 2c    Distribución condicional y aproximación lineal');
  heads(g,6,['En euros salvo z','Reciente','Estrés','Cálculo']);
@@ -411,8 +468,9 @@ if(!only||only==='2'){
  note(r,26,'El estrés usa la serie original. Estres!F10 solo mide la sensibilidad al dato del 09/09/2022.');
  for(const area of ['B5:B6','B8','B11:B12']){fill(r,area,'#DEEDF6');font(r,area,{color:navy,bold:true})}
  rg(r,'D15:D17').format.horizontalAlignment='center';rg(r,'D1').format.horizontalAlignment='center';
+ note(r,27,'Calibracion compara el cuantil integrado con la aproximación de Cornish-Fisher.');
  put(r,'C1','=Modelo!G14');num(r,'C1','0%" de confianza"');font(r,'C1',{color:navy,bold:true});rg(r,'C1').format.horizontalAlignment='center';
  put(r,'D1','=Modelo!E14');num(r,'D1','0" sesiones"');rg(r,'D1').format.horizontalAlignment='center';
  font(r,'D1',{bold:true,color:navy});rg(r,'D21').format.horizontalAlignment='right';warn(r,'D17','=D17="Exceso"');
- await finish(w,r,2,{PlantillaResultados:'A1:D26',Modelo:'A1:G37',Cambios:'A1:K12',Calibracion:'A1:H40',DGV:'A1:P29',MonteCarlo:'A1:H30',Sorteos:'A1:U27',Estres:'A1:G26',Ventanas:'A1:G13',Adverso:'A1:H31',Ejecucion:'A1:G31'});
+ await finish(w,r,2,{PlantillaResultados:'A1:D27',Modelo:'A1:G37',Cambios:'A1:K12',Calibracion:'A1:H54',DGV:'A1:P29',MonteCarlo:'A1:H30',Sorteos:'A1:U27',Estres:'A1:G26',Ventanas:'A1:G13',Adverso:'A1:H31',Ejecucion:'A1:G31'});
 }

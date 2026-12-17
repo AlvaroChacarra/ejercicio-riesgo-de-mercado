@@ -116,7 +116,17 @@ def conciliar(libros, ejecucion, referencia=None):
                                      "B21": 0, "D21": "Cuadra"},
                      "Posiciones": {"F7": a["nominal_bono"], "F9": a["unidades_apple"], "F10": a["unidades_danone"]},
                      "Cuantiles": {"F24": 0, "G24": 0, "C12": c["n_cola"]}}
+            h = controles["historico"]
+            extra["Sensibilidad"] = {}
+            for j, metodo in enumerate(("absoluto", "relativo"), 16):
+                subida = h["tipos_1a"][metodo]
+                extra["Sensibilidad"].update({f"C{j}": subida["max_pb"], f"D{j}": subida["fila"],
+                                               f"E{j}": subida["fila"] + 1, f"F{j}": subida["desde_pct"]/100,
+                                               f"G{j}": subida["hasta_pct"]/100})
             for j, nombre in enumerate(["Bono", "Efectivo USD", "Apple", "Danone"], 19):
+                extra["Sensibilidad"].update({f"D{j-12}": c["aportaciones"][nombre],
+                                               f"E{j-12}": h["var_sin"][j-19],
+                                               f"F{j-12}": h["incremental"][j-19]})
                 extra["Cuantiles"][f"C{j}"] = c["var_individual"][nombre]
                 extra["Cuantiles"][f"F{j}"] = c["aportaciones"][nombre]
         else:
@@ -139,13 +149,18 @@ def conciliar(libros, ejecucion, referencia=None):
             for j, modelo in enumerate(["Base", "Rho", "Estres"], 18):
                 lo, hi = mc[modelo]["ic95"]
                 extra["MonteCarlo"].update({f"C{j}": lo, f"D{j}": mc[modelo]["mc"], f"E{j}": hi})
+            for col, caso in (("C", "reciente"), ("D", "estres")):
+                cf = controles["cornish_fisher"][caso]
+                for fila, clave in ((44, "media"), (45, "desviacion"), (46, "asimetria"), (47, "z_cf"),
+                                    (48, "var"), (50, "diferencia"), (51, "impacto")):
+                    extra["Calibracion"][f"{col}{fila}"] = cf[clave]
             for k, matriz in [(12,"cov_10"), (24,"cov_10_rho_090")]:
                 for j, fila in enumerate(b[matriz], k):
                     for col, valor in enumerate(fila, 3):
                         extra["Calibracion"][get_column_letter(col)+str(j)] = valor
         for hoja, puntos in extra.items():
             for cel, valor in puntos.items():
-                validar(w[hoja][cel].value, valor, hoja+"!"+cel, 1e-12 if hoja=="Calibracion" else 1e-6)
+                validar(w[hoja][cel].value, valor, hoja+"!"+cel, 1e-12 if hoja=="Calibracion" and int(cel[1:]) < 40 else 1e-6)
         ficha["controles_adicionales"] = sum(len(p) for p in extra.values())
         informe[archivo.name] = ficha
         w.close()

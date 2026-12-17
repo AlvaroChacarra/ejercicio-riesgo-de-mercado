@@ -11,20 +11,20 @@ NAVEGACION = {
         "A1": "Cuantiles!B6", "A2": "Cuantiles!B35", "A3": "Escenarios!R8",
         "A4": "Cuantiles!B9", "A5": "Cuantiles!B10", "A6": "Cuantiles!B11",
         "A7": "Cuantiles!B19", "A8": "Cuantiles!B19", "A17": "Cuantiles!B32",
-        "A18": "Cuantiles!F22", "A21": "Cuantiles!B23", "A13": "Posiciones!B5", "A14": "Cuantiles!B6",
+        "A19": "Sensibilidad!B5", "A18": "Cuantiles!F22", "A21": "Cuantiles!B23", "A13": "Posiciones!B5", "A14": "Cuantiles!B6",
     },
     "PlantillaResultados": {
         "B5": "DGV!B6", "B6": "MonteCarlo!B6", "B8": "DGV!B13", "B11": "Estres!B6",
         "B12": "Ventanas!B3107", "B15": "MonteCarlo!B22", "B16": "Adverso!B5",
         "B17": "Adverso!B22", "B20": "Modelo!B5", "B21": "DGV!B13", "B22": "Sorteos!B8",
-        "B23": "Adverso!B22", "B25": "Ejecucion!B5",
+        "B23": "Adverso!B22", "B25": "Ejecucion!B5", "B27": "Calibracion!B42",
     },
 }
-AREAS = {"Resultados": "D21", "PlantillaResultados": "D26", "Modelo": "G37", "Posiciones": "G30",
-         "Calibracion": "H40", "Cuantiles": "G39", "MonteCarlo": "H30", "Estres": "G26",
+AREAS = {"Resultados": "D21", "PlantillaResultados": "D27", "Modelo": "G37", "Posiciones": "G30",
+         "Sensibilidad": "H510", "Calibracion": "H54", "Cuantiles": "G39", "MonteCarlo": "H30", "Estres": "G26",
          "Adverso": "H31", "Ejecucion": "G31", "Sorteos": "U27", "DGV": "P165",
          "Escenarios": "R496", "Cambios": "K511", "Ventanas": "G4451"}
-LARGAS = {"DGV", "Escenarios", "Cambios", "Ventanas"}
+LARGAS = {"Sensibilidad", "DGV", "Escenarios", "Cambios", "Ventanas"}
 
 
 def anotar(raiz, nombre, resultado):
@@ -51,7 +51,7 @@ def anotar(raiz, nombre, resultado):
     margen.addprevious(xml.Element(NS+"printOptions", horizontalCentered="1"))
     margen.attrib.update(dict(left="0.35", right="0.35", top="0.45", bottom="0.45",
                               header="0.2", footer="0.2"))
-    apaisado = nombre in NAVEGACION or nombre in LARGAS or nombre == "Sorteos"
+    apaisado = nombre in NAVEGACION or nombre in LARGAS - {"Sensibilidad"} or nombre == "Sorteos"
     margen.addnext(xml.Element(NS+"pageSetup", paperSize="9",
                                orientation="landscape" if apaisado else "portrait",
                                fitToWidth="1", fitToHeight="0" if nombre in LARGAS else "1"))
@@ -88,7 +88,7 @@ def guardar(entrada, destino):
                 f"'{nombre}'!$A$1:${fin[0]}${fin[1:]}")
             if nombre in LARGAS - {"DGV"}:
                 xml.SubElement(areas, NS+"definedName", name="_xlnm.Print_Titles",
-                               localSheetId=str(i)).text = f"'{nombre}'!$8:$8"
+                               localSheetId=str(i)).text = f"'{nombre}'!$22:$22" if nombre == "Sensibilidad" else f"'{nombre}'!$8:$8"
         for archivo in src.namelist():
             def bytes_xml(obj):
                 return xml.tostring(obj, encoding="UTF-8", xml_declaration=True)

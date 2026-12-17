@@ -24,10 +24,10 @@ FUENTES = {
     "MEFC Datos ejercicios riesgo mercado 2026.xlsx": "4b55bc6ca0d72bff0ce39e416a92a76151435766ac74f8a8396cb0961d265f27",
 }
 # Fuente alternativa verificable en un clon. Solo se leen Cartera, Series y Datos_ejercicio.
-COPIAS = ROOT / "ejercicio" / "entrega" / "edicion-v1-06"
+COPIAS = ROOT / "ejercicio" / "entrega" / "edicion-v1-07"
 HUELLAS_COPIAS = {
-    "Caso 1 - VaR histórico.xlsx": "42a70fcf18c146e065afdee0c1217f59cb0a47278fb928c92a86d06c8e74b5b0",
-    "Caso 2 - Riesgo de mercado.xlsx": "2c1f488f868c60c9c7f4a399669595572bce27f575be19fb76d28ce51e8f6e17",
+    "Caso 1 - VaR histórico.xlsx": "4005d131e6e74def23ae9b7d3da791d54e7199a6de42b85bdcb8c303518df614",
+    "Caso 2 - Riesgo de mercado.xlsx": "503e6d798cf57e32ebcbc133c52bdd207960e4216478aa54ed3bde92e27a8d05",
 }
 ACTIVOS = ["Bono", "Efectivo USD", "Apple", "Danone"]
 FACTORES = ["Rendimiento BBVA", "Rendimiento Telefónica", "Cambio absoluto volatilidad"]
@@ -326,7 +326,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--salida", type=Path, required=True, help="Carpeta donde escribir el soporte de la ejecución")
     parser.add_argument("--escenarios", type=int, default=2_000_000, help="Tamaño principal de Monte Carlo")
-    parser.add_argument("--desde-repo", action="store_true", help="Usar las series conservadas en la edición v1-06")
+    parser.add_argument("--desde-repo", action="store_true", help="Usar las series conservadas en la edición v1-07")
     args = parser.parse_args()
     if args.escenarios < MUESTRAS[-1]:
         parser.error("El tamaño principal debe conservar al menos los 400.000 escenarios de control.")
@@ -347,7 +347,7 @@ def main():
                           "numpy": np.__version__, "scipy": scipy.__version__, "semilla": SEMILLA,
                           "caso1": caso1(provisional, fuente1), "caso2": caso2(provisional, args.escenarios, fuente2)}
             if args.desde_repo:
-                resultados["origen"] = "edicion-v1-06"
+                resultados["origen"] = "edicion-v1-07"
         (provisional / "resultados.json").write_text(
             json.dumps(resultados, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
         provisional.rename(args.salida.resolve())
