@@ -313,8 +313,8 @@
     "Caso 2 - Riesgo de mercado.xlsx"
   ],
   "fuentes_sha256": {
-    "Caso 1 - VaR histórico.xlsx": "42a70fcf18c146e065afdee0c1217f59cb0a47278fb928c92a86d06c8e74b5b0",
-    "Caso 2 - Riesgo de mercado.xlsx": "2c1f488f868c60c9c7f4a399669595572bce27f575be19fb76d28ce51e8f6e17"
+    "Caso 1 - VaR histórico.xlsx": "4005d131e6e74def23ae9b7d3da791d54e7199a6de42b85bdcb8c303518df614",
+    "Caso 2 - Riesgo de mercado.xlsx": "503e6d798cf57e32ebcbc133c52bdd207960e4216478aa54ed3bde92e27a8d05"
   },
   "numpy": "2.3.5",
   "scipy": "1.17.0"

@@ -1,6 +1,6 @@
 # Plan de ejecución · v1
 
-La [entrega v1-06](<entrega/edicion-v1-06/Mapa de corrección.md>) aplica este plan con dos plantillas Excel enlazadas, [cálculos reproducibles](calculo/README.md) y una memoria con supuestos, algoritmos, resultados y conclusiones. Las [comprobaciones de los dos libros](ejecuciones/v1-06/conciliacion.json) cubren los veinte campos y los datos de soporte. La nota del caso 2e tiene un máximo de una página. [Enunciado, págs. 1–2](../resources/originales/Afi_MEFC_EjercicioRiesgoMercado_2026.pdf)
+La [entrega v1-07](<entrega/edicion-v1-07/Mapa de corrección.md>) aplica este plan con dos plantillas Excel enlazadas, [cálculos reproducibles](calculo/README.md) y una memoria con supuestos, algoritmos, resultados y conclusiones. Las [comprobaciones de los dos libros](ejecuciones/v1-07/conciliacion.json) cubren los veinte campos y los datos de soporte. La nota del caso 2e tiene un máximo de una página. [Enunciado, págs. 1–2](../resources/originales/Afi_MEFC_EjercicioRiesgoMercado_2026.pdf)
 
 ## Secuencia de cálculo
 
@@ -18,6 +18,10 @@ En ambos casos, usar `P&L = valor del escenario − valor inicial` y expresar el
 2. Descontar los cupones y el principal con los cinco tipos cupón cero de `Series!B2:F2`, aplicando `flujoₖ / (1 + TCCₖ)ᵏ`. Fijar el nominal que da un valor inicial de 1.000.000 EUR y usar ese mismo nominal en todos los escenarios. Convertir las dos exposiciones en USD a EUR dividiendo por EURUSD.
 3. Construir 488 escenarios equiponderados de una sesión y aplicar los shocks conjuntos a `Series!B2:I2`. En tipos, dividir primero los niveles históricos por 100 y aplicar las diferencias absolutas. Para EURUSD y acciones, multiplicar el nivel inicial por el cociente entre niveles históricos consecutivos. Mantener el calendario de flujos del bono fijo en los escenarios de mercado. [Plantilla del caso 1, `Series!A2:I493`](../resources/originales/VaR_Varios-AFI.xlsx)
 4. Calcular el P&L de cada posición y su suma. Repetir las métricas agregadas y la atribución para la variante de tres posiciones usando los mismos shocks y excluyendo el P&L de Danone. Registrar las diferencias en el soporte. [Decisión sobre Danone](BITACORA.md#aclaraciones-docentes)
+
+**Retirada de posiciones.** En `Sensibilidad!B6:H10`, restar al VaR actual el VaR de la cartera sin cada activo. El efectivo de la operación no se reinvierte. Cada retirada exige ordenar de nuevo las 488 pérdidas. Las aportaciones usan los escenarios de corte de la cartera original y suman su VaR. Los incrementales pueden cambiar de signo y no tienen por qué sumar el VaR.
+
+**Tipos.** En `Sensibilidad!B15:H17` se compara la mayor subida simulada del tipo a un año con shocks absolutos y relativos. Buscar cada máximo por separado. El cociente entre dos tipos históricos amplifica variaciones pequeñas cuando el denominador se aproxima a cero.
 
 ### Qué calcular y dónde entregarlo
 
@@ -45,6 +49,8 @@ La cartera a 15/05/2026 tiene 50.000 acciones de Telefónica, 30.000 acciones de
 **Control antes de comparar.** Reconciliar `V₀` por posición. Verificar delta negativa y gamma y vega positivas para la put inicial y contrastarlas con diferencias finitas. Comprobar que los shocks simulados reproducen aproximadamente las medias y covarianzas del modelo. Si el salto de 200.000 a 400.000 simulaciones afecta a la interpretación, aumentar la muestra y registrar la convergencia.
 
 Las notas de Monte Carlo y delta-gamma aportan la construcción de normales correlacionadas, el contraste de la aproximación contra revaloración y la forma de la distribución con gamma. [Cortés, págs. 20–28 y 42–53](../resources/docencia/alexandra-cortes/Afi_MEFC_RiesgoMercado_2026.pdf)
+
+**Control de Cornish-Fisher.** En `Calibracion!B42:H54` se usa el mismo polinomio DGV de la integración. Sea `L` la parte lineal, `x` el rendimiento de BBVA y `c + L + g·x²` el resultado. Con `v = Var(x)`, `d = Cov(L,x)` y normalidad conjunta centrada, la media es `μ = c + g·v`, la varianza `s² = Var(L) + 2(g·v)²` y el tercer momento central `m₃ = 6g·d² + 8(g·v)³`. Para el cuantil normal del 1 % `z`, la corrección por asimetría da `z* = z + (z² − 1)·m₃/(6s³)` y `VaR ≈ −μ − s·z*`. Comparar la aproximación con la integración condicional en el periodo reciente y en la ventana que maximiza el DGV. La plantilla usa la integración.
 
 ### 2b · Correlación de Telefónica y BBVA a 0,90
 

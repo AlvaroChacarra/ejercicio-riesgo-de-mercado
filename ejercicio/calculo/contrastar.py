@@ -11,7 +11,7 @@ import scipy
 from openpyxl import load_workbook
 from scipy.optimize import brentq
 from scipy.special import ndtr, roots_hermitenorm
-from scipy.stats import binom
+from scipy.stats import binom, norm
 
 from auditar import auditar_historico, auditar_opciones
 from resolver import caso1, caso2, escribir_csv, SEMILLA, COPIAS, HUELLAS_COPIAS
@@ -52,7 +52,19 @@ def historico(libro, referencia):
     orden = np.argsort(pnl.sum(axis=1))
     bordes = orden[23:25]
     perdidas = -pnl[bordes].sum(axis=1)
-    return dict(error_max_pyg_eur=error, filas_series=[[int(i+5), int(i+6)] for i in bordes],
+    # Eliminar cada posición y volver a ordenar la cartera restante.
+    sin = pnl.sum(axis=1, keepdims=True) - pnl
+    var_sin = -np.quantile(sin, .05, axis=0, method="weibull")
+    incremental = float(perdidas @ [.55, .45]) - var_sin
+    # El histórico se expresa en puntos porcentuales y la curva inicial en decimal.
+    relativo = y[0] * (h[1:, 1] / h[:-1, 1] - 1)
+    tipos = {}
+    for metodo, cambios in (("absoluto", dy[:, 0]), ("relativo", relativo)):
+        j = int(cambios.argmax())
+        tipos[metodo] = dict(max_pb=float(cambios[j]*1e4), fila=j+5,
+                             desde_pct=float(h[j, 1]), hasta_pct=float(h[j+1, 1]))
+    return dict(var_sin=var_sin.tolist(), incremental=incremental.tolist(), tipos_1a=tipos,
+                error_max_pyg_eur=error, filas_series=[[int(i+5), int(i+6)] for i in bordes],
                 perdidas=perdidas.tolist(), var=float(perdidas @ [.55, .45]),
                 es=float(-pnl[orden[:24]].sum()/24))
 
@@ -154,6 +166,22 @@ def sorteos(c, cov_estres, salida):
     return out
 
 
+def cornish_fisher(cov, b, dgv):
+    """Control del cuantil DGV con la corrección por asimetría de Cornish-Fisher."""
+    lineal = np.asarray(b["lineal"])
+    g = b["cuadratico"]
+    # P&G = c + L + g X², con X el rendimiento de BBVA y L normal centrada.
+    vx, vl, cov_lx = cov[0, 0], lineal @ cov @ lineal, cov[0] @ lineal
+    media = b["tiempo_eur"] + g*vx
+    sd = np.sqrt(vl + 2*(g*vx)**2)
+    asimetria = (6*g*cov_lx**2 + 8*(g*vx)**3) / sd**3
+    z = norm.ppf(.01)
+    z_cf = z + (z**2-1)*asimetria/6
+    var = -media - sd*z_cf
+    return dict(media=media, desviacion=sd, asimetria=asimetria, z_cf=z_cf, var=var,
+                diferencia=var-dgv, impacto=-b["tiempo_eur"]-z*np.sqrt(vl)-var)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--libros", type=Path, default=COPIAS)
@@ -177,7 +205,10 @@ def main():
     filas = tabla(w["Datos_ejercicio"], 4, 4697, 2, 5)[::-1]
     w.close()
     cov, ctrl = ventanas(filas, b, out)
-    res = dict(historico=h, ventanas=ctrl, revaloracion=sorteos(b, cov, out))
+    cf = {"reciente": cornish_fisher(np.asarray(b["cov_10"]), b, b["var_dgv"]),
+          "estres": cornish_fisher(cov, b, b["estres"]["var"])}
+    np.testing.assert_allclose(h["var_sin"][3], a["sin_danone"]["var"], rtol=0, atol=1e-6)
+    res = dict(historico=h, ventanas=ctrl, revaloracion=sorteos(b, cov, out), cornish_fisher=cf)
     (out/"contraste.json").write_text(json.dumps(res, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     auditoria = {"caso1": auditar_historico(out, a, libros[0]),
                  "caso2": auditar_opciones(out, b, SEMILLA, libros[1])}

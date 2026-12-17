@@ -1,8 +1,8 @@
 {
   "Caso 1 - VaR histórico.xlsx": {
-    "sha256": "42a70fcf18c146e065afdee0c1217f59cb0a47278fb928c92a86d06c8e74b5b0",
+    "sha256": "4005d131e6e74def23ae9b7d3da791d54e7199a6de42b85bdcb8c303518df614",
     "hoja_activa": "Resultados",
-    "formulas": 8926,
+    "formulas": 12382,
     "celdas_plantilla": [
       "B1",
       "B2",
@@ -22,12 +22,12 @@
     ],
     "respuestas_iguales_a_referencia": 10,
     "escenarios": 488,
-    "controles_adicionales": 20
+    "controles_adicionales": 42
   },
   "Caso 2 - Riesgo de mercado.xlsx": {
-    "sha256": "2c1f488f868c60c9c7f4a399669595572bce27f575be19fb76d28ce51e8f6e17",
+    "sha256": "503e6d798cf57e32ebcbc133c52bdd207960e4216478aa54ed3bde92e27a8d05",
     "hoja_activa": "PlantillaResultados",
-    "formulas": 24340,
+    "formulas": 24356,
     "celdas_plantilla": [
       "C11",
       "C12",
@@ -48,6 +48,6 @@
     "cambios": 503,
     "ventanas": 4443,
     "sorteos": 16,
-    "controles_adicionales": 55
+    "controles_adicionales": 69
   }
 }
