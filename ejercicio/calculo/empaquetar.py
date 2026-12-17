@@ -1,4 +1,4 @@
-"""Genera un único ZIP de corrección desde una reproducción de v1-05 ya verificada."""
+"""Genera un único ZIP de corrección desde una reproducción de v1-06 ya verificada."""
 import argparse
 from hashlib import sha256
 import json
@@ -8,7 +8,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from verificar_entrega import conciliar
 
 CALCULO = Path(__file__).resolve().parent
-ENTREGA = CALCULO.parent/"entrega"/"edicion-v1-05"
+ENTREGA = CALCULO.parent/"entrega"/"edicion-v1-06"
 INSTRUCCIONES = """# Cálculo y controles
 
 Los dos Excel se pueden abrir directamente. Para repetir el cálculo basta con los libros y los programas de esta carpeta. No se requieren macros, servicios externos ni ficheros adicionales de la asignatura.

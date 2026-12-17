@@ -222,13 +222,13 @@ def generar(ejecucion, auditoria, salida):
              "Una sesión     ·     95 % de confianza     ·     Pérdidas en euros",
              "Excel 1     Resultados B1:C8 y B17:D18     /     Escenarios L9:R496     /     Cuantiles C7:G24")
     m.clave(f"El corto eleva el VaR en {eur(diferencia)}, hasta {eur(con['var'])}.")
-    m.parrafo("La hoja Cartera añade un corto de un millón de euros en Danone a las tres posiciones del enunciado. Comparamos ambas carteras bajo los mismos 488 movimientos de mercado.")
+    m.parrafo("La cartera incluye un corto de un millón de euros en Danone. Para aislar su efecto, repetimos los mismos 488 escenarios diarios sin esa posición.")
     m.tabla(["Cartera", "Factores", "VaR (€)", "VaR divisa (€)", "EaR (€)", "EaR / VaR", "ES (€)"],
             [[nombre, str(c["factores"]), fmt(c["var"]), fmt(c["var_fx"]), fmt(c["ear"]), fmt(c["ratio"],4), fmt(c["es"])]
              for nombre, c in [("Con Danone", con), ("Sin Danone", sin)]],
             [17, 10, 14, 17, 15, 13, 14], (1,))
     m.titulo("De los precios a la pérdida de un día")
-    m.parrafo(f"Descontamos cada flujo del bono a cinco años con el tipo cupón cero de su plazo. Un nominal de {eur(a['nominal_bono'])} y un cupón anual del 3 % dan un valor actual de un millón. A los cinco tipos se suman EURUSD, Apple y Danone.")
+    m.parrafo(f"Descontamos cada flujo del bono a cinco años con el tipo cupón cero de su plazo. Con un cupón anual del 3 %, el valor de mercado de un millón de euros implica un nominal de {eur(a['nominal_bono'])}. A los cinco tipos se suman EURUSD, Apple y Danone.")
     m.parrafo("Aplicamos cambios diarios absolutos en tipos y relativos en acciones y divisa. Para aislar el riesgo de cambio solo movemos EURUSD al convertir el efectivo y Apple, de 1.078.300 USD cada uno.")
     m.titulo("Qué dos escenarios fijan el VaR")
     m.parrafo("De mayor a menor pérdida, el corte está en el puesto (488 + 1) × 5 % = 24,45. Los puestos 24 y 25 corresponden a los pares de filas 233–234 y 187–188 de Series.")
@@ -253,15 +253,16 @@ def generar(ejecucion, auditoria, salida):
              ["Telefónica","50.000",fmt(b["spot_telefonica"],3),fmt(v["Telefónica"])],
              ["Put europea sobre BBVA","30.000",fmt(b["put_unitaria"],6),fmt(v["Put BBVA"])],
              ["Total","","",fmt(v0)]], [40,16,19,25], (4,), 20)
-    m.parrafo("Valoramos cada put europea sobre una acción con Black–Scholes. El precio de ejercicio es 18,875 €, el plazo inicial es medio año, la volatilidad es 31,807 %, el tipo continuo es 3 % y el dividendo es cero.")
+    m.parrafo("Valoramos cada put europea con Black–Scholes a seis meses, con precio de ejercicio de 18,875 €, volatilidad del 31,807 %, tipo continuo del 3 % y dividendo cero.")
     m.formula(r"P_0=K e^{-rT}\Phi(-d_2)-S_0\Phi(-d_1)\qquad d_1=0{,}17915\quad d_2=-0{,}04576")
     m.parrafo(f"La delta de cada put es {fmt(b['delta'],5)}. Su gamma positiva ({fmt(b['gamma'],5)}) hace que la delta sea más negativa al caer BBVA. La vega de la posición es {eur(300*b['vega'])} por punto de volatilidad.")
     m.titulo("De las sensibilidades al resultado de la cartera")
-    m.parrafo("Estimamos la covarianza con 503 cambios diarios desde el 24/05/2024. Medimos los rendimientos simples de BBVA (x) y Telefónica (y) y el cambio absoluto de volatilidad, todos en decimal.")
+    m.parrafo("Usamos 503 cambios diarios. Sumamos los de volatilidad y aproximamos los rendimientos simples de BBVA (x) y Telefónica (y) a diez sesiones por la suma de sus rendimientos diarios.")
+    m.parrafo("Suponemos normalidad conjunta, media cero, independencia entre días y covarianza estable. En diez sesiones, la covarianza se multiplica por diez y las desviaciones típicas por √10. Las correlaciones se mantienen.")
     m.formula(r"\Delta V\ \simeq\ c+a\,x+b\,y+v\,\Delta\sigma+\frac{30\,000}{2}\,\Gamma\,(S_0 x)^2",16)
-    m.parrafo(f"Los coeficientes de x e y son las exposiciones netas en euros. La vega multiplica el cambio de volatilidad. La gamma recoge la curvatura de las 30.000 puts. El término c vale {eur(b['tiempo_eur'])} al reducir el plazo de 0,5 a 0,472603 años (10 días naturales) sin mover el mercado.")
+    m.parrafo(f"Los coeficientes a y b son las exposiciones netas en euros y v es la vega. Restar diez días naturales al plazo de la put, sin mover el mercado, aporta c = {eur(b['tiempo_eur'])}.")
     m.titulo("Cuánto cuesta ignorar la convexidad")
-    m.parrafo("Suponemos cambios normales de media cero e independientes entre sesiones. Multiplicamos la covarianza diaria por diez. Para cada valor de x, el resultado es normal. Integramos sobre x y buscamos el umbral que deja un 1 % de pérdidas mayores.")
+    m.parrafo("Para cada x, el resultado es normal. Integramos sobre x y calculamos el percentil del 1 % a diez sesiones. Repetimos sin el término cuadrático para aislar la gamma.")
     m.tabla(["Método", "VaR (€)", "% del valor inicial"],
             [["Primer orden, con delta y vega",fmt(lineal),pct(lineal/v0)],
              ["Delta-gamma-vega (DGV)",fmt(dgv),pct(dgv/v0)]], [52,22,26], (2,))
@@ -303,7 +304,7 @@ def generar(ejecucion, auditoria, salida):
     m.grafico(ventanas)
     margen = b["controles_ventanas"]["margen_segunda_eur"]
     m.parrafo(f"El máximo corresponde al periodo del {fecha(est['inicio'])} al {fecha(est['fin'])}. Desplazar la ventana una sesión atrás reduce el VaR en solo {eur(margen)}. Con revaloración completa en la ventana ganadora, Monte Carlo estima {eur(extremo)}.")
-    m.parrafo(f"Sin la put, el máximo pasa al periodo del {fecha(solo['inicio'])} al {fecha(solo['fin'])} y alcanza {eur(solo['var'])}. La primera ventana queda tercera. Si sustituimos el 10,464 % del 09/09/2022 por el 34,2015 % medio de los días contiguos, el máximo con put se mantiene.")
+    m.parrafo(f"Sin la put, el máximo pasa al periodo del {fecha(solo['inicio'])} al {fecha(solo['fin'])} y alcanza {eur(solo['var'])}. La primera ventana queda tercera. Conservamos el 10,464 % del 09/09/2022. En una prueba aparte, sustituirlo por la media de los días contiguos (34,2015 %) deja intacto el máximo con put.")
     m.titulo("2d     Pérdida ante una caída simultánea")
     m.tabla(["Posición","Movimiento","Resultado (€)"],
             [["BBVA","Precio −18 %",fmt(pnl["BBVA"])],

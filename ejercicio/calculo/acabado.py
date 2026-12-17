@@ -29,11 +29,19 @@ LARGAS = {"DGV", "Escenarios", "Cambios", "Ventanas"}
 
 def anotar(raiz, nombre, resultado):
     props = raiz.find(NS+"sheetPr")
+    # El exportador puede heredar la configuración de impresión de la plantilla.
+    for nodo in props.findall(NS+"pageSetUpPr"):
+        props.remove(nodo)
     xml.SubElement(props, NS+"pageSetUpPr", fitToPage="1")
+    for tag in ("pageSetup", "printOptions", "hyperlinks"):
+        for nodo in raiz.findall(NS+tag):
+            raiz.remove(nodo)
     view = raiz.find(NS+"sheetViews")[0]
     view.set("tabSelected", "1" if nombre == resultado else "0")
     view.set("zoomScale", "95" if nombre != resultado else "105")
     margen = raiz.find(NS+"pageMargins")
+    if margen is None:
+        margen = xml.SubElement(raiz, NS+"pageMargins")
     enlaces = xml.Element(NS+"hyperlinks")
     for celda, destino in NAVEGACION.get(nombre, {"B3": resultado+"!A1"}).items():
         hoja, ref = destino.split("!")
@@ -55,11 +63,18 @@ def guardar(entrada, destino):
         hojas = libro.find(NS+"sheets")
         nombres = [s.get("name") for s in hojas]
         resultado = next(s for s in nombres if s in NAVEGACION)
+        for nodo in libro.findall(NS+"bookViews"):
+            libro.remove(nodo)
         vista = xml.Element(NS+"bookViews")
         xml.SubElement(vista, NS+"workbookView", activeTab=str(nombres.index(resultado)))
         hojas.addprevious(vista)
-        areas = xml.Element(NS+"definedNames")
-        hojas.addnext(areas)
+        areas = libro.find(NS+"definedNames")
+        if areas is None:
+            areas = xml.Element(NS+"definedNames")
+            hojas.addnext(areas)
+        for area in list(areas):
+            if area.get("name") in {"_xlnm.Print_Area", "_xlnm.Print_Titles"}:
+                areas.remove(area)
         calc = libro.find(NS+"calcPr")
         if calc is None:
             calc = xml.SubElement(libro, NS+"calcPr")
